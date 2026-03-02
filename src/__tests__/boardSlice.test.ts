@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { useStore } from '../store'
+import { DEFAULT_STATUSES } from '../store/statusSlice'
 import type { Task, TaskPriority } from '../types'
 
 function createTestTask(overrides: Partial<Task> = {}): Task {
@@ -23,6 +24,7 @@ describe('boardSlice', () => {
   beforeEach(() => {
     useStore.setState({
       tasks: {},
+      statuses: [...DEFAULT_STATUSES],
       columns: [
         { id: 'col-todo', title: 'To Do', status: 'todo', taskIds: [] },
         { id: 'col-in-progress', title: 'In Progress', status: 'in-progress', taskIds: [] },
@@ -214,6 +216,44 @@ describe('boardSlice', () => {
       useStore.getState().reorderColumns(2, 0)
       const columns = useStore.getState().columns
       expect(columns.map((c) => c.id)).toEqual(['col-done', 'col-todo', 'col-in-progress'])
+    })
+
+    it('syncs status order when columns are reordered', () => {
+      useStore.setState({
+        statuses: [...DEFAULT_STATUSES],
+        columns: [
+          { id: 'col-todo', title: 'To Do', status: 'todo', taskIds: [] },
+          { id: 'col-in-progress', title: 'In Progress', status: 'in-progress', taskIds: [] },
+          { id: 'col-done', title: 'Done', status: 'done', taskIds: [] },
+          { id: 'col-archived', title: 'Archived', status: 'archived', taskIds: [] },
+        ],
+      })
+      // Move 'To Do' from index 0 to index 2
+      useStore.getState().reorderColumns(0, 2)
+
+      const statuses = useStore.getState().statuses
+      const statusIds = statuses.map((s) => s.id)
+      // Statuses should reflect the new column order
+      expect(statusIds).toEqual(['in-progress', 'done', 'todo', 'archived'])
+    })
+
+    it('preserves statuses without columns when syncing order', () => {
+      // Archived is a status that might not have a column displayed
+      useStore.setState({
+        statuses: [...DEFAULT_STATUSES],
+        columns: [
+          { id: 'col-todo', title: 'To Do', status: 'todo', taskIds: [] },
+          { id: 'col-in-progress', title: 'In Progress', status: 'in-progress', taskIds: [] },
+          { id: 'col-done', title: 'Done', status: 'done', taskIds: [] },
+        ],
+      })
+      useStore.getState().reorderColumns(0, 2)
+
+      const statuses = useStore.getState().statuses
+      const statusIds = statuses.map((s) => s.id)
+      // 'archived' should still be present at the end (appended by reorderStatuses)
+      expect(statusIds).toContain('archived')
+      expect(statusIds.indexOf('in-progress')).toBeLessThan(statusIds.indexOf('todo'))
     })
   })
 })

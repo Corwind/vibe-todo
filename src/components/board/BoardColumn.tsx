@@ -12,7 +12,7 @@ interface BoardColumnProps {
 }
 
 export function BoardColumn({ column, tasks }: BoardColumnProps) {
-  const { setNodeRef } = useDroppable({ id: column.id })
+  const { setNodeRef } = useDroppable({ id: 'dropzone-' + column.id })
   const removeStatus = useStore((s) => s.removeStatus)
   const statuses = useStore((s) => s.statuses)
 

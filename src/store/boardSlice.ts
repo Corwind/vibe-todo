@@ -15,6 +15,7 @@ export interface BoardSlice {
 
 interface BoardExternalDeps {
   tasks: Record<string, { id: string; status: string }>
+  reorderStatuses: (ids: string[]) => void
 }
 
 export const createBoardSlice: StateCreator<BoardSlice & BoardExternalDeps, [], [], BoardSlice> = (set, get) => ({
@@ -57,6 +58,10 @@ export const createBoardSlice: StateCreator<BoardSlice & BoardExternalDeps, [], 
       cols.splice(toIndex, 0, moved)
       return { columns: cols }
     })
+    // Sync status order to match new column order
+    const newCols = get().columns
+    const statusOrder = newCols.map((c) => c.status)
+    get().reorderStatuses(statusOrder)
   },
 
   addTaskToColumn: (taskId, columnId) => {
