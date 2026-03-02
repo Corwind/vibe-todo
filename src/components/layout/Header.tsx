@@ -1,11 +1,9 @@
-import { useRef } from 'react'
-import { Search, Plus, Download, Upload } from 'lucide-react'
+import { Search, Plus } from 'lucide-react'
 import { useStore } from '../../store'
 import { ViewToggle } from './ViewToggle'
-import { ThemePicker } from './ThemePicker'
+import { SettingsMenu } from './SettingsMenu'
 import { ShareButton } from '../share/ShareButton'
 import { Button } from '../common/Button'
-import { exportToJson, importFromJson } from '../../lib/exportImport'
 import type { StatusId } from '../../types'
 
 interface HeaderProps {
@@ -18,24 +16,6 @@ export function Header({ onCreateTask }: HeaderProps) {
   const filters = useStore((s) => s.filters)
   const setFilter = useStore((s) => s.setFilter)
   const statuses = useStore((s) => s.statuses)
-  const fileInputRef = useRef<HTMLInputElement>(null)
-
-  const handleImportClick = () => {
-    fileInputRef.current?.click()
-  }
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    const result = await importFromJson(file)
-    if (!result.success) {
-      alert(result.error)
-    }
-
-    // Reset the input so the same file can be re-imported if needed
-    e.target.value = ''
-  }
 
   return (
     <header className="border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-4 py-3">
@@ -65,21 +45,8 @@ export function Header({ onCreateTask }: HeaderProps) {
               <option key={s.id} value={s.id}>{s.label}</option>
             ))}
           </select>
-          <Button variant="ghost" onClick={exportToJson} title="Export tasks as JSON">
-            <Download size={16} />
-          </Button>
-          <Button variant="ghost" onClick={handleImportClick} title="Import tasks from JSON">
-            <Upload size={16} />
-          </Button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".json"
-            onChange={handleFileChange}
-            className="hidden"
-          />
           <ShareButton />
-          <ThemePicker />
+          <SettingsMenu />
           <Button onClick={onCreateTask}>
             <Plus size={16} />
             <span className="hidden sm:inline">New Task</span>
