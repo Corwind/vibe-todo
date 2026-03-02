@@ -1,13 +1,14 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { BoardTaskCard } from './BoardTaskCard'
-import type { Task } from '../../types'
+import type { Task, TaskId } from '../../types'
 
 interface SortableBoardCardProps {
   task: Task
+  onTaskClick?: (taskId: TaskId) => void
 }
 
-export function SortableBoardCard({ task }: SortableBoardCardProps) {
+export function SortableBoardCard({ task, onTaskClick }: SortableBoardCardProps) {
   const {
     attributes,
     listeners,
@@ -22,9 +23,15 @@ export function SortableBoardCard({ task }: SortableBoardCardProps) {
     transition,
   }
 
+  const handleClick = () => {
+    if (!isDragging && onTaskClick) {
+      onTaskClick(task.id)
+    }
+  }
+
   return (
     <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
-      <BoardTaskCard task={task} isDragging={isDragging} />
+      <BoardTaskCard task={task} isDragging={isDragging} onClick={handleClick} />
     </div>
   )
 }

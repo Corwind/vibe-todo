@@ -6,9 +6,10 @@ import type { BoardColumn as BoardColumnType, Task, TaskId } from '../../types'
 interface SortableBoardColumnProps {
   column: BoardColumnType
   tasks: Record<TaskId, Task>
+  onTaskClick?: (taskId: TaskId) => void
 }
 
-export function SortableBoardColumn({ column, tasks }: SortableBoardColumnProps) {
+export function SortableBoardColumn({ column, tasks, onTaskClick }: SortableBoardColumnProps) {
   const {
     attributes,
     listeners,
@@ -26,7 +27,7 @@ export function SortableBoardColumn({ column, tasks }: SortableBoardColumnProps)
 
   return (
     <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
-      <BoardColumn column={column} tasks={tasks} />
+      <BoardColumn column={column} tasks={tasks} onTaskClick={onTaskClick} />
     </div>
   )
 }

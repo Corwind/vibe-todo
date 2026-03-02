@@ -9,9 +9,10 @@ import type { BoardColumn as BoardColumnType, Task, TaskId } from '../../types'
 interface BoardColumnProps {
   column: BoardColumnType
   tasks: Record<TaskId, Task>
+  onTaskClick?: (taskId: TaskId) => void
 }
 
-export function BoardColumn({ column, tasks }: BoardColumnProps) {
+export function BoardColumn({ column, tasks, onTaskClick }: BoardColumnProps) {
   const { setNodeRef } = useDroppable({ id: 'dropzone-' + column.id })
   const removeStatus = useStore((s) => s.removeStatus)
   const statuses = useStore((s) => s.statuses)
@@ -44,7 +45,7 @@ export function BoardColumn({ column, tasks }: BoardColumnProps) {
           style={{ minHeight: '120px' }}
         >
           {columnTasks.map((task) => (
-            <SortableBoardCard key={task.id} task={task} />
+            <SortableBoardCard key={task.id} task={task} onTaskClick={onTaskClick} />
           ))}
         </div>
       </SortableContext>

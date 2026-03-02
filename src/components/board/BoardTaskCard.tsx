@@ -12,9 +12,10 @@ const PRIORITY_COLORS: Record<TaskPriority, string> = {
 interface BoardTaskCardProps {
   task: Task
   isDragging?: boolean
+  onClick?: () => void
 }
 
-export function BoardTaskCard({ task, isDragging }: BoardTaskCardProps) {
+export function BoardTaskCard({ task, isDragging, onClick }: BoardTaskCardProps) {
   const dueDateLabel = task.dueDate ? formatDueDate(task.dueDate) : null
   const isOverdue = task.dueDate ? isPast(new Date(task.dueDate)) && !isToday(new Date(task.dueDate)) : false
 
@@ -23,7 +24,9 @@ export function BoardTaskCard({ task, isDragging }: BoardTaskCardProps) {
       className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 shadow-sm"
       style={{
         opacity: isDragging ? 0.5 : 1,
+        cursor: onClick ? 'pointer' : 'default',
       }}
+      onClick={onClick}
     >
       <div className="flex items-start gap-2">
         {task.priority > 0 && (

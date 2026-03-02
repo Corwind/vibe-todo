@@ -6,9 +6,10 @@ interface TimelineRowProps {
   task: Task
   bar: TaskBar
   headerHeight: number
+  onClick?: () => void
 }
 
-export function TimelineRow({ task, bar, headerHeight }: TimelineRowProps) {
+export function TimelineRow({ task, bar, headerHeight, onClick }: TimelineRowProps) {
   const fill = getStatusColor(task.status)
   const opacity = task.status === 'archived' ? 0.5 : 0.85
 
@@ -22,6 +23,8 @@ export function TimelineRow({ task, bar, headerHeight }: TimelineRowProps) {
         rx={4}
         fill={fill}
         opacity={opacity}
+        style={{ cursor: onClick ? 'pointer' : 'default', pointerEvents: 'auto' }}
+        onClick={onClick}
       />
       {/* Task title inside bar (only when wide enough) */}
       {bar.width > 50 && (
