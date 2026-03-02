@@ -33,7 +33,7 @@ export function AddColumnForm({ onClose }: AddColumnFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex min-w-[280px] flex-col gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-3"
+      className="flex w-[280px] shrink-0 flex-col gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-3"
     >
       <input
         type="text"

@@ -28,14 +28,14 @@ export function BoardTaskCard({ task, isDragging, onClick }: BoardTaskCardProps)
       }}
       onClick={onClick}
     >
-      <div className="flex items-start gap-2">
+      <div className="flex items-start gap-2 min-w-0">
         {task.priority > 0 && (
           <span
             className="mt-1 inline-block h-2.5 w-2.5 shrink-0 rounded-full"
             style={{ backgroundColor: PRIORITY_COLORS[task.priority] }}
           />
         )}
-        <span className="text-sm leading-snug text-[var(--color-text)]">{task.title}</span>
+        <span className="text-sm leading-snug break-words min-w-0 text-[var(--color-text)]">{task.title}</span>
       </div>
       {dueDateLabel && (
         <div className="mt-1.5 pl-[18px]">

@@ -31,7 +31,7 @@ export function BoardColumn({ column, tasks, onTaskClick, dragHandleProps }: Boa
   }
 
   return (
-    <div className="flex min-w-[280px] flex-col rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-border)]">
+    <div className="flex w-[280px] min-w-[280px] shrink-0 flex-col rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-border)]">
       <ColumnHeader
         title={column.title}
         taskCount={columnTasks.length}

@@ -66,7 +66,7 @@ export function BoardView() {
               <button
                 type="button"
                 onClick={() => setShowAddColumn(true)}
-                className="flex h-10 min-w-[280px] items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--color-border)] text-sm text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+                className="flex h-10 w-[280px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--color-border)] text-sm text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
               >
                 <Plus size={16} />
                 Add Column
@@ -81,7 +81,7 @@ export function BoardView() {
               <BoardTaskCard task={activeTask} />
             </div>
           ) : activeColumn ? (
-            <div className="min-w-[280px] rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-4 py-3 shadow-lg opacity-90">
+            <div className="w-[280px] rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-4 py-3 shadow-lg opacity-90">
               <p className="text-sm font-semibold text-[var(--color-text)]">{activeColumn.title}</p>
               <p className="text-xs text-[var(--color-text-muted)]">
                 {activeColumn.taskIds.length} {activeColumn.taskIds.length === 1 ? 'task' : 'tasks'}
