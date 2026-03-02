@@ -1,14 +1,14 @@
 import type { StateCreator } from 'zustand'
 import { nanoid } from 'nanoid'
-import type { Task, TaskId, TaskPriority, TaskStatus } from '../types'
+import type { Task, TaskId, TaskPriority, StatusId } from '../types'
 
 export interface TaskSlice {
   tasks: Record<TaskId, Task>
   addTask: (title: string, description?: string) => TaskId
-  updateTask: (id: TaskId, updates: Partial<Pick<Task, 'title' | 'description' | 'status' | 'priority' | 'dueDate' | 'dependsOn'>>) => void
+  updateTask: (id: TaskId, updates: Partial<Pick<Task, 'title' | 'description' | 'status' | 'priority' | 'dueDate' | 'startDate' | 'dependsOn'>>) => void
   deleteTask: (id: TaskId) => void
   reorderTask: (id: TaskId, newSortOrder: number) => void
-  getTasksByStatus: (status: TaskStatus) => Task[]
+  getTasksByStatus: (status: StatusId) => Task[]
   getDependents: (id: TaskId) => Task[]
 }
 
@@ -27,6 +27,7 @@ export const createTaskSlice: StateCreator<TaskSlice, [], [], TaskSlice> = (set,
       status: 'todo',
       priority: 0 as TaskPriority,
       dueDate: null,
+      startDate: null,
       dependsOn: [],
       sortOrder: maxOrder + 1,
       createdAt: now,

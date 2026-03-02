@@ -17,6 +17,7 @@ describe('taskSlice', () => {
       expect(task.status).toBe('todo')
       expect(task.priority).toBe(0)
       expect(task.dueDate).toBeNull()
+      expect(task.startDate).toBeNull()
       expect(task.dependsOn).toEqual([])
     })
 
@@ -65,6 +66,12 @@ describe('taskSlice', () => {
       const id = useStore.getState().addTask('Task')
       useStore.getState().updateTask(id, { dueDate: '2024-12-31' })
       expect(useStore.getState().tasks[id].dueDate).toBe('2024-12-31')
+    })
+
+    it('updates task startDate', () => {
+      const id = useStore.getState().addTask('Task')
+      useStore.getState().updateTask(id, { startDate: '2024-12-01' })
+      expect(useStore.getState().tasks[id].startDate).toBe('2024-12-01')
     })
 
     it('updates task dependencies', () => {

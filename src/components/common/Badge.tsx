@@ -1,19 +1,6 @@
-import type { TaskPriority, TaskStatus } from '../../types'
+import type { TaskPriority, StatusId } from '../../types'
 import { PRIORITY_LABELS } from '../../types'
-
-const statusColors: Record<TaskStatus, string> = {
-  todo: 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]',
-  'in-progress': 'bg-[var(--color-warning)]/20 text-[var(--color-warning)]',
-  done: 'bg-[var(--color-success)]/20 text-[var(--color-success)]',
-  archived: 'bg-[var(--color-text-muted)]/20 text-[var(--color-text-muted)]',
-}
-
-const statusLabels: Record<TaskStatus, string> = {
-  todo: 'To Do',
-  'in-progress': 'In Progress',
-  done: 'Done',
-  archived: 'Archived',
-}
+import { useStore } from '../../store'
 
 const priorityColors: Record<TaskPriority, string> = {
   0: 'bg-[var(--color-bg-tertiary)]',
@@ -23,10 +10,18 @@ const priorityColors: Record<TaskPriority, string> = {
   4: 'bg-[var(--color-danger)]',
 }
 
-export function StatusBadge({ status }: { status: TaskStatus }) {
+export function StatusBadge({ status }: { status: StatusId }) {
+  const statuses = useStore((s) => s.statuses)
+  const statusDef = statuses.find((s) => s.id === status)
+  const color = statusDef?.color ?? '#d1d5db'
+  const label = statusDef?.label ?? status
+
   return (
-    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${statusColors[status]}`}>
-      {statusLabels[status]}
+    <span
+      className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
+      style={{ backgroundColor: color + '33', color }}
+    >
+      {label}
     </span>
   )
 }

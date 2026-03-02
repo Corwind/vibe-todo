@@ -1,11 +1,12 @@
-import type { BoardColumn, TaskStatus, ThemeName } from '../types'
+import type { BoardColumn, ThemeName } from '../types'
+import { DEFAULT_STATUSES, DEFAULT_STATUS_IDS } from '../store/statusSlice'
 
-export const TASK_STATUSES: { value: TaskStatus; label: string }[] = [
-  { value: 'todo', label: 'To Do' },
-  { value: 'in-progress', label: 'In Progress' },
-  { value: 'done', label: 'Done' },
-  { value: 'archived', label: 'Archived' },
-]
+export { DEFAULT_STATUSES, DEFAULT_STATUS_IDS }
+
+export const TASK_STATUSES: { value: string; label: string }[] = DEFAULT_STATUSES.map((s) => ({
+  value: s.id,
+  label: s.label,
+}))
 
 export const DEFAULT_COLUMNS: BoardColumn[] = [
   { id: 'col-todo', title: 'To Do', status: 'todo', taskIds: [] },

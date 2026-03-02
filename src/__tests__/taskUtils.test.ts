@@ -9,6 +9,7 @@ function makeTask(overrides: Partial<Task> & { id: TaskId }): Task {
     status: 'todo',
     priority: 0,
     dueDate: null,
+    startDate: null,
     dependsOn: [],
     sortOrder: 0,
     createdAt: '2024-01-01T00:00:00Z',

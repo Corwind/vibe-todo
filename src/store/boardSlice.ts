@@ -9,6 +9,7 @@ export interface BoardSlice {
   addTaskToColumn: (taskId: TaskId, columnId: ColumnId) => void
   removeTaskFromColumns: (taskId: TaskId) => void
   syncColumnsFromTasks: () => void
+  removeColumn: (columnId: ColumnId) => void
 }
 
 interface BoardExternalDeps {
@@ -84,5 +85,11 @@ export const createBoardSlice: StateCreator<BoardSlice & BoardExternalDeps, [], 
       })
       return { columns }
     })
+  },
+
+  removeColumn: (columnId) => {
+    set((state) => ({
+      columns: state.columns.filter((col) => col.id !== columnId),
+    }))
   },
 })

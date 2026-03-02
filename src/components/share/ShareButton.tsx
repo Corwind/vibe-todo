@@ -5,6 +5,10 @@ import { encode } from '../../lib/shareCodec'
 
 export function ShareButton() {
   const tasks = useStore((s) => s.tasks)
+  const statuses = useStore((s) => s.statuses)
+  const viewMode = useStore((s) => s.viewMode)
+  const theme = useStore((s) => s.theme)
+  const columns = useStore((s) => s.columns)
   const [copied, setCopied] = useState(false)
 
   async function handleShare() {
@@ -12,7 +16,7 @@ export function ShareButton() {
     const activeTasks = allTasks.filter((t) => t.status !== 'archived')
     if (activeTasks.length === 0) return
 
-    const data = encode(activeTasks)
+    const data = encode(activeTasks, { statuses, viewMode, theme, columns })
     const url = `${window.location.origin}/share?data=${data}`
 
     try {

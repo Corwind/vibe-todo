@@ -13,6 +13,7 @@ function makeTask(
     status: 'todo',
     priority: 0,
     dueDate: null,
+    startDate: null,
     dependsOn: [],
     sortOrder: 0,
     createdAt: '2026-01-15T00:00:00.000Z',
@@ -115,5 +116,36 @@ describe('computeTimelineLayout', () => {
     ]
     const layout = computeTimelineLayout(tasks, 'day')
     expect(layout.totalWidth).toBe(layout.dateColumns.length * DAY_WIDTH.day)
+  })
+
+  it('uses startDate as bar start when present', () => {
+    const tasks = [
+      makeTask('a', {
+        createdAt: '2026-01-10T00:00:00.000Z',
+        startDate: '2026-01-05',
+        dueDate: '2026-01-15',
+      }),
+    ]
+    const layout = computeTimelineLayout(tasks, 'day')
+
+    expect(layout.taskBars).toHaveLength(1)
+    const bar = layout.taskBars[0]
+    // 10 days span from Jan 5 to Jan 15
+    expect(bar.width).toBe(10 * DAY_WIDTH.day)
+  })
+
+  it('falls back to createdAt when no startDate', () => {
+    const tasks = [
+      makeTask('a', {
+        createdAt: '2026-01-10T00:00:00.000Z',
+        dueDate: '2026-01-15',
+      }),
+    ]
+    const layout = computeTimelineLayout(tasks, 'day')
+
+    expect(layout.taskBars).toHaveLength(1)
+    const bar = layout.taskBars[0]
+    // 5 days from Jan 10 to Jan 15
+    expect(bar.width).toBe(5 * DAY_WIDTH.day)
   })
 })

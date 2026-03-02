@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useStore } from '../store'
-import type { Task, TaskId, TaskPriority, TaskStatus } from '../types'
+import type { Task, TaskId, TaskPriority, StatusId } from '../types'
 
 export function useTasks() {
   const tasks = useStore((s) => s.tasks)
@@ -22,7 +22,7 @@ export function useTasks() {
   )
 
   const editTask = useCallback(
-    (id: TaskId, updates: Partial<Pick<Task, 'title' | 'description' | 'status' | 'priority' | 'dueDate' | 'dependsOn'>>) =>
+    (id: TaskId, updates: Partial<Pick<Task, 'title' | 'description' | 'status' | 'priority' | 'dueDate' | 'startDate' | 'dependsOn'>>) =>
       updateTask(id, updates),
     [updateTask],
   )
@@ -38,7 +38,7 @@ export function useTasks() {
   )
 
   const getTasksByStatus = useCallback(
-    (status: TaskStatus) =>
+    (status: StatusId) =>
       allTasks.filter((t) => t.status === status).sort((a, b) => a.sortOrder - b.sortOrder),
     [allTasks],
   )

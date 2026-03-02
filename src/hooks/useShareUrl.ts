@@ -1,10 +1,9 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
-import { decode } from '../lib/shareCodec'
-import type { Task } from '../types'
+import { decode, type ShareData } from '../lib/shareCodec'
 
 interface ShareUrlResult {
-  tasks: Task[] | null
+  data: ShareData | null
   error: string | null
 }
 
@@ -14,14 +13,14 @@ export function useShareUrl(): ShareUrlResult {
 
   return useMemo<ShareUrlResult>(() => {
     if (!data) {
-      return { tasks: null, error: 'No shared data found in URL.' }
+      return { data: null, error: 'No shared data found in URL.' }
     }
 
-    const tasks = decode(data)
-    if (!tasks) {
-      return { tasks: null, error: 'Could not decode shared data. The link may be invalid or corrupted.' }
+    const decoded = decode(data)
+    if (!decoded) {
+      return { data: null, error: 'Could not decode shared data. The link may be invalid or corrupted.' }
     }
 
-    return { tasks, error: null }
+    return { data: decoded, error: null }
   }, [data])
 }

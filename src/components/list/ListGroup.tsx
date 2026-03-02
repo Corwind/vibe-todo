@@ -4,11 +4,11 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
-import type { Task, TaskStatus } from '../../types'
+import type { Task, StatusId } from '../../types'
 import { SortableTaskItem } from './SortableTaskItem'
 
 interface ListGroupProps {
-  status: TaskStatus
+  status: StatusId
   label: string
   tasks: Task[]
   onTaskClick: (taskId: string) => void

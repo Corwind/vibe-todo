@@ -11,6 +11,7 @@ function makeTask(overrides: Partial<Task> = {}): Task {
     status: 'todo',
     priority: 2,
     dueDate: '2026-03-15',
+    startDate: null,
     dependsOn: [],
     sortOrder: 0,
     createdAt: '2026-03-01T00:00:00Z',
@@ -27,15 +28,16 @@ describe('shareCodec', () => {
       const decoded = decode(encoded)
 
       expect(decoded).not.toBeNull()
-      expect(decoded).toHaveLength(1)
-      expect(decoded![0].id).toBe('task-1')
-      expect(decoded![0].title).toBe('Test task')
-      expect(decoded![0].description).toBe('A description')
-      expect(decoded![0].status).toBe('todo')
-      expect(decoded![0].priority).toBe(2)
-      expect(decoded![0].dueDate).toBe('2026-03-15')
-      expect(decoded![0].dependsOn).toEqual([])
-      expect(decoded![0].sortOrder).toBe(0)
+      expect(decoded!.tasks).toHaveLength(1)
+      expect(decoded!.tasks[0].id).toBe('task-1')
+      expect(decoded!.tasks[0].title).toBe('Test task')
+      expect(decoded!.tasks[0].description).toBe('A description')
+      expect(decoded!.tasks[0].status).toBe('todo')
+      expect(decoded!.tasks[0].priority).toBe(2)
+      expect(decoded!.tasks[0].dueDate).toBe('2026-03-15')
+      expect(decoded!.tasks[0].startDate).toBeNull()
+      expect(decoded!.tasks[0].dependsOn).toEqual([])
+      expect(decoded!.tasks[0].sortOrder).toBe(0)
     })
 
     it('encodes and decodes multiple tasks', () => {
@@ -46,17 +48,17 @@ describe('shareCodec', () => {
       ]
       const decoded = decode(encode(tasks))
 
-      expect(decoded).toHaveLength(3)
-      expect(decoded![0].title).toBe('First')
-      expect(decoded![1].status).toBe('in-progress')
-      expect(decoded![2].priority).toBe(4)
+      expect(decoded!.tasks).toHaveLength(3)
+      expect(decoded!.tasks[0].title).toBe('First')
+      expect(decoded!.tasks[1].status).toBe('in-progress')
+      expect(decoded!.tasks[2].priority).toBe(4)
     })
 
     it('preserves null dueDate', () => {
       const tasks = [makeTask({ dueDate: null })]
       const decoded = decode(encode(tasks))
 
-      expect(decoded![0].dueDate).toBeNull()
+      expect(decoded!.tasks[0].dueDate).toBeNull()
     })
 
     it('preserves dependsOn references', () => {
@@ -66,7 +68,58 @@ describe('shareCodec', () => {
       ]
       const decoded = decode(encode(tasks))
 
-      expect(decoded![1].dependsOn).toEqual(['a'])
+      expect(decoded!.tasks[1].dependsOn).toEqual(['a'])
+    })
+
+    it('roundtrips startDate', () => {
+      const tasks = [makeTask({ startDate: '2026-03-01' })]
+      const decoded = decode(encode(tasks))
+
+      expect(decoded!.tasks[0].startDate).toBe('2026-03-01')
+    })
+  })
+
+  describe('v2 encode/decode', () => {
+    it('roundtrips with statuses, viewMode, theme, and columns', () => {
+      const tasks = [makeTask()]
+      const statuses = [
+        { id: 'todo', label: 'To Do', color: '#94a3b8', isDefault: true },
+        { id: 'custom', label: 'Review', color: '#a78bfa' },
+      ]
+      const columns = [
+        { id: 'col-1', title: 'To Do', status: 'todo', taskIds: ['task-1'] },
+        { id: 'col-2', title: 'Review', status: 'custom', taskIds: [] },
+      ]
+      const encoded = encode(tasks, {
+        statuses,
+        viewMode: 'board',
+        theme: 'dark',
+        columns,
+      })
+
+      const decoded = decode(encoded)
+      expect(decoded).not.toBeNull()
+      expect(decoded!.tasks).toHaveLength(1)
+      expect(decoded!.statuses).toHaveLength(2)
+      expect(decoded!.statuses![0].label).toBe('To Do')
+      expect(decoded!.statuses![1].color).toBe('#a78bfa')
+      expect(decoded!.viewMode).toBe('board')
+      expect(decoded!.theme).toBe('dark')
+      expect(decoded!.columns).toHaveLength(2)
+      expect(decoded!.columns![0].title).toBe('To Do')
+      expect(decoded!.columns![0].taskIds).toEqual(['task-1'])
+    })
+
+    it('v1 decode returns only tasks (backward compat)', () => {
+      // Encode as v1 (no options)
+      const tasks = [makeTask()]
+      const encoded = encode(tasks)
+      const decoded = decode(encoded)
+
+      expect(decoded!.tasks).toHaveLength(1)
+      expect(decoded!.statuses).toBeUndefined()
+      expect(decoded!.viewMode).toBeUndefined()
+      expect(decoded!.columns).toBeUndefined()
     })
   })
 
@@ -84,14 +137,14 @@ describe('shareCodec', () => {
       const decoded = decode(restored)
 
       expect(decoded).not.toBeNull()
-      expect(decoded![0].title).toBe('Test task')
+      expect(decoded!.tasks[0].title).toBe('Test task')
     })
   })
 
   describe('empty input', () => {
     it('encodes and decodes an empty task array', () => {
       const decoded = decode(encode([]))
-      expect(decoded).toEqual([])
+      expect(decoded!.tasks).toEqual([])
     })
   })
 
@@ -113,6 +166,31 @@ describe('shareCodec', () => {
       const payload = JSON.stringify({ v: 99, tasks: [] })
       const compressed = compressToEncodedURIComponent(payload)
       expect(decode(compressed)).toBeNull()
+    })
+  })
+
+  describe('backward compatibility', () => {
+    it('decodes v1 payload without startDate', () => {
+      // Simulate a v1 payload that has no sd field
+      const v1Payload = JSON.stringify({
+        v: 1,
+        tasks: [{
+          i: 'task-old',
+          t: 'Old task',
+          d: 'desc',
+          s: 'todo',
+          p: 0,
+          dd: null,
+          dep: [],
+          o: 0,
+        }],
+      })
+      const compressed = compressToEncodedURIComponent(v1Payload)
+      const decoded = decode(compressed)
+
+      expect(decoded).not.toBeNull()
+      expect(decoded!.tasks[0].startDate).toBeNull()
+      expect(decoded!.tasks[0].id).toBe('task-old')
     })
   })
 })

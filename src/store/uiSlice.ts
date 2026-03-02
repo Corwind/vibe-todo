@@ -1,8 +1,8 @@
 import type { StateCreator } from 'zustand'
-import type { TaskId, TaskStatus, ThemeName, ViewMode } from '../types'
+import type { TaskId, StatusId, ThemeName, ViewMode } from '../types'
 
 export interface FilterState {
-  status: TaskStatus | 'all'
+  status: StatusId | 'all'
   search: string
 }
 

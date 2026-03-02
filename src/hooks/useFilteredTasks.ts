@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useStore } from '../store'
-import type { Task, TaskStatus } from '../types'
+import type { Task, StatusId } from '../types'
 
 export function useFilteredTasks(): Task[] {
   const tasks = useStore((s) => s.tasks)
@@ -26,7 +26,7 @@ export function useFilteredTasks(): Task[] {
   }, [tasks, filters])
 }
 
-export function useFilteredTasksByStatus(status: TaskStatus): Task[] {
+export function useFilteredTasksByStatus(status: StatusId): Task[] {
   const filtered = useFilteredTasks()
   return useMemo(() => filtered.filter((t) => t.status === status), [filtered, status])
 }

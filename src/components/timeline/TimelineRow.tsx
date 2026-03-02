@@ -1,5 +1,6 @@
-import type { Task, TaskStatus } from '../../types'
+import type { Task } from '../../types'
 import type { TaskBar } from '../../hooks/useTimelineLayout'
+import { getStatusColor } from '../../lib/statusColors'
 
 interface TimelineRowProps {
   task: Task
@@ -7,15 +8,8 @@ interface TimelineRowProps {
   headerHeight: number
 }
 
-const STATUS_COLORS: Record<TaskStatus, string> = {
-  'todo': 'var(--color-text-muted)',
-  'in-progress': 'var(--color-primary)',
-  'done': 'var(--color-success)',
-  'archived': 'var(--color-border)',
-}
-
 export function TimelineRow({ task, bar, headerHeight }: TimelineRowProps) {
-  const fill = STATUS_COLORS[task.status]
+  const fill = getStatusColor(task.status)
   const opacity = task.status === 'archived' ? 0.5 : 0.85
 
   return (

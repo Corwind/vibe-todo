@@ -50,6 +50,13 @@ export function TaskDetail({ taskId, onEdit, onClose }: TaskDetailProps) {
         </div>
       )}
 
+      {task.startDate && (
+        <div className="flex items-center gap-1.5 text-sm text-[var(--color-text-secondary)]">
+          <Calendar size={14} />
+          Start: {format(new Date(task.startDate + 'T00:00:00'), 'MMMM d, yyyy')}
+        </div>
+      )}
+
       {task.dueDate && (
         <div className="flex items-center gap-1.5 text-sm text-[var(--color-text-secondary)]">
           <Calendar size={14} />

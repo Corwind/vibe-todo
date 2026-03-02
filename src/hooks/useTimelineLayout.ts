@@ -55,11 +55,12 @@ export function computeTimelineLayout(
   const sorted = [...tasks].sort((a, b) => a.sortOrder - b.sortOrder)
 
   // Determine date range across all tasks
-  let earliest = toStartOfDay(sorted[0].createdAt)
-  let latest = toStartOfDay(sorted[0].createdAt)
+  const firstStart = sorted[0].startDate ?? sorted[0].createdAt
+  let earliest = toStartOfDay(firstStart)
+  let latest = toStartOfDay(firstStart)
 
   for (const task of sorted) {
-    const start = toStartOfDay(task.createdAt)
+    const start = toStartOfDay(task.startDate ?? task.createdAt)
     const end = task.dueDate
       ? toStartOfDay(task.dueDate)
       : addDays(start, DEFAULT_BAR_DAYS)
@@ -72,7 +73,7 @@ export function computeTimelineLayout(
   const rangeStart = dateColumns[0]
 
   const taskBars: TaskBar[] = sorted.map((task, index) => {
-    const taskStart = toStartOfDay(task.createdAt)
+    const taskStart = toStartOfDay(task.startDate ?? task.createdAt)
     const taskEnd = task.dueDate
       ? toStartOfDay(task.dueDate)
       : addDays(taskStart, DEFAULT_BAR_DAYS)

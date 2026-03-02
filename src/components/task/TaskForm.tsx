@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { useStore } from '../../store'
-import { TASK_STATUSES } from '../../lib/constants'
 import { Button } from '../common/Button'
 import { DatePicker } from '../common/DatePicker'
 import { PrioritySelect } from '../common/PrioritySelect'
 import { DependencySelector } from './DependencySelector'
-import type { TaskId, TaskPriority, TaskStatus } from '../../types'
+import type { TaskId, TaskPriority, StatusId } from '../../types'
 
 interface TaskFormProps {
   taskId: TaskId | null
@@ -16,12 +15,14 @@ export function TaskForm({ taskId, onClose }: TaskFormProps) {
   const tasks = useStore((s) => s.tasks)
   const addTask = useStore((s) => s.addTask)
   const updateTask = useStore((s) => s.updateTask)
+  const statuses = useStore((s) => s.statuses)
   const existing = taskId ? tasks[taskId] : null
 
   const [title, setTitle] = useState(existing?.title ?? '')
   const [description, setDescription] = useState(existing?.description ?? '')
-  const [status, setStatus] = useState<TaskStatus>(existing?.status ?? 'todo')
+  const [status, setStatus] = useState<StatusId>(existing?.status ?? 'todo')
   const [priority, setPriority] = useState<TaskPriority>(existing?.priority ?? 0)
+  const [startDate, setStartDate] = useState<string | null>(existing?.startDate ?? null)
   const [dueDate, setDueDate] = useState<string | null>(existing?.dueDate ?? null)
   const [dependsOn, setDependsOn] = useState<TaskId[]>(existing?.dependsOn ?? [])
 
@@ -30,10 +31,10 @@ export function TaskForm({ taskId, onClose }: TaskFormProps) {
     if (!title.trim()) return
 
     if (existing) {
-      updateTask(existing.id, { title: title.trim(), description, status, priority, dueDate, dependsOn })
+      updateTask(existing.id, { title: title.trim(), description, status, priority, startDate, dueDate, dependsOn })
     } else {
       const id = addTask(title.trim(), description)
-      updateTask(id, { status, priority, dueDate, dependsOn })
+      updateTask(id, { status, priority, startDate, dueDate, dependsOn })
     }
     onClose()
   }
@@ -68,11 +69,11 @@ export function TaskForm({ taskId, onClose }: TaskFormProps) {
           <label className="text-sm font-medium text-[var(--color-text-secondary)]">Status</label>
           <select
             value={status}
-            onChange={(e) => setStatus(e.target.value as TaskStatus)}
+            onChange={(e) => setStatus(e.target.value)}
             className="rounded-md border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-2 py-1.5 text-sm text-[var(--color-text)]"
           >
-            {TASK_STATUSES.map((s) => (
-              <option key={s.value} value={s.value}>{s.label}</option>
+            {statuses.map((s) => (
+              <option key={s.id} value={s.id}>{s.label}</option>
             ))}
           </select>
         </div>
@@ -80,6 +81,7 @@ export function TaskForm({ taskId, onClose }: TaskFormProps) {
         <PrioritySelect value={priority} onChange={setPriority} label="Priority" />
       </div>
 
+      <DatePicker value={startDate} onChange={setStartDate} label="Start Date" />
       <DatePicker value={dueDate} onChange={setDueDate} label="Due Date" />
 
       <DependencySelector taskId={taskId} value={dependsOn} onChange={setDependsOn} />

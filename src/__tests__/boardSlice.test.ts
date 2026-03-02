@@ -11,6 +11,7 @@ function createTestTask(overrides: Partial<Task> = {}): Task {
     status: overrides.status ?? 'todo',
     priority: (overrides.priority ?? 0) as TaskPriority,
     dueDate: overrides.dueDate ?? null,
+    startDate: overrides.startDate ?? null,
     dependsOn: overrides.dependsOn ?? [],
     sortOrder: overrides.sortOrder ?? 0,
     createdAt: overrides.createdAt ?? now,

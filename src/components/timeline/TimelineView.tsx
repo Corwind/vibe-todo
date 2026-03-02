@@ -3,6 +3,7 @@ import { useStore } from '../../store'
 import { useTimelineLayout, type ZoomLevel } from '../../hooks/useTimelineLayout'
 import { topologicalSort } from '../../lib/graphUtils'
 import { isToday } from '../../lib/dateUtils'
+import { getStatusColor } from '../../lib/statusColors'
 import { TimelineControls } from './TimelineControls'
 import { TimelineGrid } from './TimelineGrid'
 import { TimelineRow } from './TimelineRow'
@@ -88,12 +89,7 @@ export function TimelineView() {
               <span
                 className="w-2 h-2 rounded-full shrink-0 mr-2"
                 style={{
-                  background:
-                    task.status === 'done'
-                      ? 'var(--color-success)'
-                      : task.status === 'in-progress'
-                        ? 'var(--color-primary)'
-                        : 'var(--color-text-muted)',
+                  background: getStatusColor(task.status),
                 }}
               />
               <span className="truncate">{task.title}</span>
