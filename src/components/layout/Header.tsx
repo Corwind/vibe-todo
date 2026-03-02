@@ -2,6 +2,8 @@ import { Search, Plus } from 'lucide-react'
 import { useStore } from '../../store'
 import { TASK_STATUSES } from '../../lib/constants'
 import { ViewToggle } from './ViewToggle'
+import { ThemePicker } from './ThemePicker'
+import { ShareButton } from '../share/ShareButton'
 import { Button } from '../common/Button'
 import type { TaskStatus } from '../../types'
 
@@ -43,6 +45,8 @@ export function Header({ onCreateTask }: HeaderProps) {
               <option key={s.value} value={s.value}>{s.label}</option>
             ))}
           </select>
+          <ShareButton />
+          <ThemePicker />
           <Button onClick={onCreateTask}>
             <Plus size={16} />
             <span className="hidden sm:inline">New Task</span>

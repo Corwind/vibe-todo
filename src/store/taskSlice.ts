@@ -51,7 +51,8 @@ export const createTaskSlice: StateCreator<TaskSlice, [], [], TaskSlice> = (set,
 
   deleteTask: (id) => {
     set((state) => {
-      const { [id]: _, ...rest } = state.tasks
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { [id]: _removed, ...rest } = state.tasks
       // Remove from dependsOn of other tasks
       const cleaned = Object.fromEntries(
         Object.entries(rest).map(([k, t]) => [

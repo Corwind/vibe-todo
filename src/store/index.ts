@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { create, type StateCreator } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { createTaskSlice, type TaskSlice } from './taskSlice'
 import { createBoardSlice, type BoardSlice } from './boardSlice'
@@ -10,7 +10,7 @@ export const useStore = create<AppStore>()(
   persist(
     (...a) => ({
       ...createTaskSlice(...a),
-      ...(createBoardSlice as any)(...a),
+      ...(createBoardSlice as StateCreator<AppStore, [], [], BoardSlice>)(...a),
       ...createUISlice(...a),
     }),
     {

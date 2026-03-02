@@ -11,7 +11,11 @@ export interface BoardSlice {
   syncColumnsFromTasks: () => void
 }
 
-export const createBoardSlice: StateCreator<BoardSlice & { tasks: Record<string, { id: string; status: string }> }, [], [], BoardSlice> = (set, get) => ({
+interface BoardExternalDeps {
+  tasks: Record<string, { id: string; status: string }>
+}
+
+export const createBoardSlice: StateCreator<BoardSlice & BoardExternalDeps, [], [], BoardSlice> = (set, get) => ({
   columns: DEFAULT_COLUMNS,
 
   moveTaskToColumn: (taskId, fromColumnId, toColumnId, newIndex) => {

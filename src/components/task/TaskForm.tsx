@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useStore } from '../../store'
 import { TASK_STATUSES } from '../../lib/constants'
 import { Button } from '../common/Button'
@@ -18,23 +18,12 @@ export function TaskForm({ taskId, onClose }: TaskFormProps) {
   const updateTask = useStore((s) => s.updateTask)
   const existing = taskId ? tasks[taskId] : null
 
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [status, setStatus] = useState<TaskStatus>('todo')
-  const [priority, setPriority] = useState<TaskPriority>(0)
-  const [dueDate, setDueDate] = useState<string | null>(null)
-  const [dependsOn, setDependsOn] = useState<TaskId[]>([])
-
-  useEffect(() => {
-    if (existing) {
-      setTitle(existing.title)
-      setDescription(existing.description)
-      setStatus(existing.status)
-      setPriority(existing.priority)
-      setDueDate(existing.dueDate)
-      setDependsOn(existing.dependsOn)
-    }
-  }, [existing])
+  const [title, setTitle] = useState(existing?.title ?? '')
+  const [description, setDescription] = useState(existing?.description ?? '')
+  const [status, setStatus] = useState<TaskStatus>(existing?.status ?? 'todo')
+  const [priority, setPriority] = useState<TaskPriority>(existing?.priority ?? 0)
+  const [dueDate, setDueDate] = useState<string | null>(existing?.dueDate ?? null)
+  const [dependsOn, setDependsOn] = useState<TaskId[]>(existing?.dependsOn ?? [])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
