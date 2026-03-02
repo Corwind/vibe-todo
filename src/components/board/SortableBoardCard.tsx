@@ -16,7 +16,7 @@ export function SortableBoardCard({ task, onTaskClick }: SortableBoardCardProps)
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: task.id })
+  } = useSortable({ id: task.id, data: { type: 'task' } })
 
   const style = {
     transform: CSS.Transform.toString(transform),

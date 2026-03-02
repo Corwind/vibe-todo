@@ -10,9 +10,10 @@ interface BoardColumnProps {
   column: BoardColumnType
   tasks: Record<TaskId, Task>
   onTaskClick?: (taskId: TaskId) => void
+  dragHandleProps?: Record<string, unknown>
 }
 
-export function BoardColumn({ column, tasks, onTaskClick }: BoardColumnProps) {
+export function BoardColumn({ column, tasks, onTaskClick, dragHandleProps }: BoardColumnProps) {
   const { setNodeRef } = useDroppable({ id: 'dropzone-' + column.id })
   const removeStatus = useStore((s) => s.removeStatus)
   const statuses = useStore((s) => s.statuses)
@@ -37,6 +38,7 @@ export function BoardColumn({ column, tasks, onTaskClick }: BoardColumnProps) {
         color={color}
         isDefault={isDefault}
         onDelete={!isDefault ? handleDelete : undefined}
+        dragHandleProps={dragHandleProps}
       />
       <SortableContext items={column.taskIds} strategy={verticalListSortingStrategy}>
         <div

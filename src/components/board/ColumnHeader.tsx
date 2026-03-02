@@ -6,16 +6,17 @@ interface ColumnHeaderProps {
   color: string
   isDefault?: boolean
   onDelete?: () => void
+  dragHandleProps?: Record<string, unknown>
 }
 
-export function ColumnHeader({ title, taskCount, color, isDefault, onDelete }: ColumnHeaderProps) {
+export function ColumnHeader({ title, taskCount, color, isDefault, onDelete, dragHandleProps }: ColumnHeaderProps) {
   return (
     <div>
       <div
         className="h-[3px] rounded-t-xl"
         style={{ backgroundColor: color }}
       />
-      <div className="group flex items-center justify-between px-3 py-2">
+      <div className="group flex items-center justify-between px-3 py-2 cursor-grab active:cursor-grabbing" {...dragHandleProps}>
         <div className="flex items-center gap-1">
           <GripVertical
             size={14}

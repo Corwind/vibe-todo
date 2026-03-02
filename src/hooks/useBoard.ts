@@ -3,12 +3,47 @@ import {
   type DragStartEvent,
   type DragOverEvent,
   type DragEndEvent,
+  type CollisionDetection,
   closestCorners,
 } from '@dnd-kit/core'
 import { useStore } from '../store'
 import type { TaskId, ColumnId } from '../types'
 
-export const collisionDetection = closestCorners
+/**
+ * Custom collision detection that separates column and task droppable pools.
+ *
+ * Without this, closestCorners evaluates ALL droppable containers together.
+ * The dropzone droppables (useDroppable in BoardColumn) sit inside column
+ * sortable wrappers, so they're geometrically closer to the pointer during
+ * column drag. This causes over.id to resolve to "dropzone-col-xxx" instead
+ * of "col-xxx", which the outer SortableContext can't match to its items,
+ * breaking visual sorting transforms.
+ *
+ * Fix: when dragging a column, only consider column sortable droppables.
+ * When dragging a task, exclude column sortable droppables (keep task
+ * sortables + dropzone droppables for within-column and cross-column movement).
+ */
+export const collisionDetection: CollisionDetection = (args) => {
+  const { active, droppableContainers } = args
+
+  if (active.data.current?.type === 'column') {
+    // Column drag: only match against other column sortable droppables
+    return closestCorners({
+      ...args,
+      droppableContainers: droppableContainers.filter(
+        (c) => c.data.current?.type === 'column'
+      ),
+    })
+  }
+
+  // Task drag: exclude column sortable droppables, keep tasks + dropzones
+  return closestCorners({
+    ...args,
+    droppableContainers: droppableContainers.filter(
+      (c) => c.data.current?.type !== 'column'
+    ),
+  })
+}
 
 export function useBoard() {
   const tasks = useStore((s) => s.tasks)
@@ -36,11 +71,6 @@ export function useBoard() {
     [columns],
   )
 
-  const isColumnId = useCallback(
-    (id: string): boolean => columns.some((c) => c.id === id),
-    [columns],
-  )
-
   const resolveColumnId = useCallback(
     (id: string): ColumnId | null => {
       if (id.startsWith('dropzone-')) {
@@ -55,7 +85,8 @@ export function useBoard() {
   const onDragStart = useCallback(
     (event: DragStartEvent) => {
       const id = event.active.id as string
-      if (isColumnId(id)) {
+      const type = event.active.data.current?.type
+      if (type === 'column') {
         setActiveColumnId(id)
         setActiveTaskId(null)
       } else {
@@ -63,7 +94,7 @@ export function useBoard() {
         setActiveColumnId(null)
       }
     },
-    [isColumnId],
+    [],
   )
 
   const onDragOver = useCallback(
@@ -109,9 +140,11 @@ export function useBoard() {
         if (!over) return
 
         const overId = over.id as string
-        if (activeColumnId !== overId && isColumnId(overId)) {
+        // Resolve overId — it may be a column ID or a dropzone-prefixed ID
+        const resolvedOverColId = resolveColumnId(overId)
+        if (resolvedOverColId && activeColumnId !== resolvedOverColId) {
           const fromIndex = columns.findIndex((c) => c.id === activeColumnId)
-          const toIndex = columns.findIndex((c) => c.id === overId)
+          const toIndex = columns.findIndex((c) => c.id === resolvedOverColId)
           if (fromIndex !== -1 && toIndex !== -1) {
             reorderColumns(fromIndex, toIndex)
           }
@@ -159,7 +192,7 @@ export function useBoard() {
         }
       }
     },
-    [activeColumnId, columns, findColumnByTaskId, isColumnId, resolveColumnId, reorderColumns, reorderInColumn, updateTask, tasks],
+    [activeColumnId, columns, findColumnByTaskId, resolveColumnId, reorderColumns, reorderInColumn, updateTask, tasks],
   )
 
   const activeTask = activeTaskId ? tasks[activeTaskId] : null

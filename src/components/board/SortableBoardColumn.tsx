@@ -26,8 +26,13 @@ export function SortableBoardColumn({ column, tasks, onTaskClick }: SortableBoar
   }
 
   return (
-    <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
-      <BoardColumn column={column} tasks={tasks} onTaskClick={onTaskClick} />
+    <div ref={setNodeRef} style={style}>
+      <BoardColumn
+        column={column}
+        tasks={tasks}
+        onTaskClick={onTaskClick}
+        dragHandleProps={{ ...attributes, ...listeners }}
+      />
     </div>
   )
 }
