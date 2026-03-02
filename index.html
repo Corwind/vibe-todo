@@ -5,6 +5,26 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Vibe TODO</title>
+    <script>
+      // Apply persisted theme before first paint to prevent flash
+      try {
+        var stored = JSON.parse(localStorage.getItem('vibe-todo-store') || '{}');
+        var theme = stored.state && stored.state.theme;
+        if (theme && theme !== 'light') {
+          document.documentElement.className = 'theme-' + theme;
+        }
+      } catch (e) {}
+    </script>
+    <style>
+      /* Critical theme colors inlined to prevent flash before main CSS loads */
+      body { margin: 0 }
+      :root { --color-bg: #ffffff; --color-text: #111827 }
+      .theme-dark { --color-bg: #111827; --color-text: #f9fafb }
+      .theme-ocean { --color-bg: #0f172a; --color-text: #e2e8f0 }
+      .theme-forest { --color-bg: #14120e; --color-text: #e7e5e4 }
+      .theme-sunset { --color-bg: #1c1017; --color-text: #fde8ef }
+      body { background-color: var(--color-bg); color: var(--color-text) }
+    </style>
   </head>
   <body>
     <div id="root"></div>
