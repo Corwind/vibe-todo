@@ -6,6 +6,7 @@ export interface BoardSlice {
   columns: BoardColumn[]
   moveTaskToColumn: (taskId: TaskId, fromColumnId: ColumnId, toColumnId: ColumnId, newIndex: number) => void
   reorderInColumn: (columnId: ColumnId, oldIndex: number, newIndex: number) => void
+  reorderColumns: (fromIndex: number, toIndex: number) => void
   addTaskToColumn: (taskId: TaskId, columnId: ColumnId) => void
   removeTaskFromColumns: (taskId: TaskId) => void
   syncColumnsFromTasks: () => void
@@ -49,6 +50,15 @@ export const createBoardSlice: StateCreator<BoardSlice & BoardExternalDeps, [], 
     })
   },
 
+  reorderColumns: (fromIndex, toIndex) => {
+    set((state) => {
+      const cols = [...state.columns]
+      const [moved] = cols.splice(fromIndex, 1)
+      cols.splice(toIndex, 0, moved)
+      return { columns: cols }
+    })
+  },
+
   addTaskToColumn: (taskId, columnId) => {
     set((state) => {
       const columns = state.columns.map((col) =>
@@ -72,14 +82,16 @@ export const createBoardSlice: StateCreator<BoardSlice & BoardExternalDeps, [], 
     const tasks = get().tasks
     set((state) => {
       const allTaskIds = new Set(Object.keys(tasks))
-      const assignedIds = new Set(state.columns.flatMap((c) => c.taskIds))
 
       const columns = state.columns.map((col) => {
-        // Remove task IDs that no longer exist
-        const validIds = col.taskIds.filter((id) => allTaskIds.has(id))
-        // Add unassigned tasks to their matching status column
+        // Keep only tasks that still exist AND whose status matches this column
+        const validIds = col.taskIds.filter(
+          (id) => allTaskIds.has(id) && tasks[id].status === col.status
+        )
+        const currentSet = new Set(validIds)
+        // Add tasks that belong to this status but aren't in this column yet
         const unassigned = Object.values(tasks)
-          .filter((t) => t.status === col.status && !assignedIds.has(t.id))
+          .filter((t) => t.status === col.status && !currentSet.has(t.id))
           .map((t) => t.id)
         return { ...col, taskIds: [...validIds, ...unassigned] }
       })

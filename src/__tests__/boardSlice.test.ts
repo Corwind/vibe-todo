@@ -170,5 +170,50 @@ describe('boardSlice', () => {
       const col = useStore.getState().columns.find((c) => c.id === 'col-todo')
       expect(col?.taskIds).toEqual(['t1'])
     })
+
+    it('moves task to correct column when status changes', () => {
+      useStore.setState({
+        tasks: {
+          't1': createTestTask({ id: 't1', status: 'done' }),
+        },
+        columns: [
+          { id: 'col-todo', title: 'To Do', status: 'todo', taskIds: ['t1'] },
+          { id: 'col-in-progress', title: 'In Progress', status: 'in-progress', taskIds: [] },
+          { id: 'col-done', title: 'Done', status: 'done', taskIds: [] },
+        ],
+      })
+      useStore.getState().syncColumnsFromTasks()
+      const columns = useStore.getState().columns
+      expect(columns[0].taskIds).toEqual([])
+      expect(columns[2].taskIds).toEqual(['t1'])
+    })
+  })
+
+  describe('reorderColumns', () => {
+    it('moves a column from one position to another', () => {
+      useStore.setState({
+        columns: [
+          { id: 'col-todo', title: 'To Do', status: 'todo', taskIds: [] },
+          { id: 'col-in-progress', title: 'In Progress', status: 'in-progress', taskIds: [] },
+          { id: 'col-done', title: 'Done', status: 'done', taskIds: [] },
+        ],
+      })
+      useStore.getState().reorderColumns(0, 2)
+      const columns = useStore.getState().columns
+      expect(columns.map((c) => c.id)).toEqual(['col-in-progress', 'col-done', 'col-todo'])
+    })
+
+    it('handles moving to the start', () => {
+      useStore.setState({
+        columns: [
+          { id: 'col-todo', title: 'To Do', status: 'todo', taskIds: [] },
+          { id: 'col-in-progress', title: 'In Progress', status: 'in-progress', taskIds: [] },
+          { id: 'col-done', title: 'Done', status: 'done', taskIds: [] },
+        ],
+      })
+      useStore.getState().reorderColumns(2, 0)
+      const columns = useStore.getState().columns
+      expect(columns.map((c) => c.id)).toEqual(['col-done', 'col-todo', 'col-in-progress'])
+    })
   })
 })

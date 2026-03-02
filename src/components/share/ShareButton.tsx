@@ -8,7 +8,7 @@ export function ShareButton() {
   const statuses = useStore((s) => s.statuses)
   const viewMode = useStore((s) => s.viewMode)
   const theme = useStore((s) => s.theme)
-  const columns = useStore((s) => s.columns)
+  const syncColumnsFromTasks = useStore((s) => s.syncColumnsFromTasks)
   const [copied, setCopied] = useState(false)
 
   async function handleShare() {
@@ -16,6 +16,9 @@ export function ShareButton() {
     const activeTasks = allTasks.filter((t) => t.status !== 'archived')
     if (activeTasks.length === 0) return
 
+    // Ensure columns are in sync before encoding
+    syncColumnsFromTasks()
+    const columns = useStore.getState().columns
     const data = encode(activeTasks, { statuses, viewMode, theme, columns })
     const url = `${window.location.origin}/share?data=${data}`
 

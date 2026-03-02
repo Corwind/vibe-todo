@@ -108,16 +108,27 @@ function ShareBoardView({ tasks, statuses, columns }: { tasks: Task[]; statuses:
   }, [tasks])
 
   const boardColumns = useMemo(() => {
-    if (columns) return columns
-    // Fallback: group tasks by status
-    const cols: BoardColumn[] = []
-    for (const s of statuses) {
-      const statusTasks = tasks.filter((t) => t.status === s.id)
-      if (statusTasks.length > 0 || s.isDefault) {
-        cols.push({ id: 'col-' + s.id, title: s.label, status: s.id, taskIds: statusTasks.map((t) => t.id) })
-      }
-    }
-    return cols
+    // Use shared columns for ordering/titles, but always rebuild taskIds from actual tasks
+    const statusOrder = columns
+      ? columns.map((c) => c.status)
+      : statuses.map((s) => s.id)
+
+    return statusOrder
+      .map((statusId) => {
+        const col = columns?.find((c) => c.status === statusId)
+        const s = statuses.find((st) => st.id === statusId)
+        const statusTasks = tasks.filter((t) => t.status === statusId)
+        return {
+          id: col?.id ?? 'col-' + statusId,
+          title: col?.title ?? s?.label ?? statusId,
+          status: statusId,
+          taskIds: statusTasks.map((t) => t.id),
+        }
+      })
+      .filter((col) => {
+        const s = statuses.find((st) => st.id === col.status)
+        return col.taskIds.length > 0 || s?.isDefault
+      })
   }, [columns, tasks, statuses])
 
   return (

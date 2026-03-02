@@ -30,6 +30,7 @@ function toShareTask(task: Task): ShareTask {
     sd: task.startDate,
     dep: task.dependsOn,
     o: task.sortOrder,
+    c: task.createdAt,
   }
 }
 
@@ -44,17 +45,17 @@ function fromShareTask(st: ShareTask): Task {
     startDate: st.sd ?? null,
     dependsOn: st.dep,
     sortOrder: st.o,
-    createdAt: '',
-    updatedAt: '',
+    createdAt: st.c || new Date().toISOString(),
+    updatedAt: st.c || new Date().toISOString(),
   }
 }
 
 function toShareStatus(s: StatusDefinition): ShareStatus {
-  return { id: s.id, l: s.label, c: s.color }
+  return { id: s.id, l: s.label, c: s.color, d: s.isDefault }
 }
 
 function fromShareStatus(ss: ShareStatus): StatusDefinition {
-  return { id: ss.id, label: ss.l, color: ss.c }
+  return { id: ss.id, label: ss.l, color: ss.c, isDefault: ss.d ?? false }
 }
 
 function toShareColumn(col: BoardColumn): ShareColumn {

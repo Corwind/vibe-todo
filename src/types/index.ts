@@ -65,12 +65,14 @@ export interface ShareTask {
   sd: string | null
   dep: string[]
   o: number
+  c?: string
 }
 
 export interface ShareStatus {
   id: string
   l: string
   c: string
+  d?: boolean
 }
 
 export interface ShareColumn {

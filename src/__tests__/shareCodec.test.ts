@@ -121,6 +121,25 @@ describe('shareCodec', () => {
       expect(decoded!.viewMode).toBeUndefined()
       expect(decoded!.columns).toBeUndefined()
     })
+
+    it('roundtrips createdAt through share codec', () => {
+      const tasks = [makeTask({ createdAt: '2026-01-15T10:00:00Z' })]
+      const decoded = decode(encode(tasks))
+
+      expect(decoded!.tasks[0].createdAt).toBe('2026-01-15T10:00:00Z')
+    })
+
+    it('roundtrips isDefault through status share codec', () => {
+      const tasks = [makeTask()]
+      const statuses = [
+        { id: 'todo', label: 'To Do', color: '#94a3b8', isDefault: true },
+        { id: 'custom', label: 'Review', color: '#a78bfa' },
+      ]
+      const decoded = decode(encode(tasks, { statuses }))
+
+      expect(decoded!.statuses![0].isDefault).toBe(true)
+      expect(decoded!.statuses![1].isDefault).toBe(false)
+    })
   })
 
   describe('encode output', () => {
@@ -191,6 +210,28 @@ describe('shareCodec', () => {
       expect(decoded).not.toBeNull()
       expect(decoded!.tasks[0].startDate).toBeNull()
       expect(decoded!.tasks[0].id).toBe('task-old')
+    })
+
+    it('decodes payload without createdAt field, providing fallback', () => {
+      const payload = JSON.stringify({
+        v: 1,
+        tasks: [{
+          i: 'task-no-c',
+          t: 'No created',
+          d: '',
+          s: 'todo',
+          p: 0,
+          dd: null,
+          dep: [],
+          o: 0,
+        }],
+      })
+      const compressed = compressToEncodedURIComponent(payload)
+      const decoded = decode(compressed)
+
+      expect(decoded).not.toBeNull()
+      expect(decoded!.tasks[0].createdAt).toBeTruthy()
+      expect(decoded!.tasks[0].createdAt.length).toBeGreaterThan(0)
     })
   })
 })

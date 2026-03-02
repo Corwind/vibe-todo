@@ -1,23 +1,25 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import {
   DndContext,
-  closestCenter,
+  closestCorners,
+  DragOverlay,
   PointerSensor,
   useSensor,
   useSensors,
+  type DragStartEvent,
   type DragEndEvent,
 } from '@dnd-kit/core'
 import { useStore } from '../../store'
-import { TASK_STATUSES } from '../../lib/constants'
-import { useFilteredTasksByStatus } from '../../hooks/useFilteredTasks'
+import { useFilteredTasks } from '../../hooks/useFilteredTasks'
 import { ListGroup } from './ListGroup'
 import { Modal } from '../common/Modal'
 import { TaskDetail } from '../task/TaskDetail'
 import { TaskForm } from '../task/TaskForm'
+import { TaskCard } from '../task/TaskCard'
 import { EmptyState } from '../common/EmptyState'
 import { Button } from '../common/Button'
 import { Plus } from 'lucide-react'
-import type { TaskId } from '../../types'
+import type { Task, TaskId, StatusId } from '../../types'
 
 interface ListViewProps {
   onCreateTask: () => void
@@ -25,39 +27,79 @@ interface ListViewProps {
 
 export function ListView({ onCreateTask }: ListViewProps) {
   const reorderTask = useStore((s) => s.reorderTask)
+  const updateTask = useStore((s) => s.updateTask)
+  const syncColumnsFromTasks = useStore((s) => s.syncColumnsFromTasks)
   const tasks = useStore((s) => s.tasks)
   const filters = useStore((s) => s.filters)
+  const statuses = useStore((s) => s.statuses)
 
   const [selectedTaskId, setSelectedTaskId] = useState<TaskId | null>(null)
   const [editingId, setEditingId] = useState<TaskId | null>(null)
   const [showArchived, setShowArchived] = useState(false)
+  const [activeTaskId, setActiveTaskId] = useState<TaskId | null>(null)
 
-  const todoTasks = useFilteredTasksByStatus('todo')
-  const inProgressTasks = useFilteredTasksByStatus('in-progress')
-  const doneTasks = useFilteredTasksByStatus('done')
-  const archivedTasks = useFilteredTasksByStatus('archived')
+  const filteredTasks = useFilteredTasks()
 
-  const totalVisible = todoTasks.length + inProgressTasks.length + doneTasks.length + archivedTasks.length
+  const tasksByStatus = useMemo(() => {
+    const grouped: Record<StatusId, Task[]> = {}
+    for (const status of statuses) {
+      grouped[status.id] = []
+    }
+    for (const task of filteredTasks) {
+      if (grouped[task.status]) {
+        grouped[task.status].push(task)
+      }
+    }
+    return grouped
+  }, [filteredTasks, statuses])
+
+  const totalVisible = filteredTasks.length
   const totalTasks = Object.keys(tasks).length
+
+  const archivedCount = tasksByStatus['archived']?.length ?? 0
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
   )
 
+  const handleDragStart = useCallback((event: DragStartEvent) => {
+    setActiveTaskId(event.active.id as TaskId)
+  }, [])
+
   const handleDragEnd = useCallback(
     (event: DragEndEvent) => {
+      setActiveTaskId(null)
+
       const { active, over } = event
-      if (!over || active.id === over.id) return
+      if (!over) return
 
       const activeId = active.id as string
       const overId = over.id as string
+      const activeTask = tasks[activeId]
+      if (!activeTask) return
 
-      const overTask = tasks[overId]
-      if (overTask) {
-        reorderTask(activeId, overTask.sortOrder)
+      // Determine the target status from the drop target
+      const sortableContainerId = over.data?.current?.sortable?.containerId as string | undefined
+
+      // If dropped on a sortable item, the containerId is the status group
+      // If dropped on the droppable group container itself, over.id is the status id
+      const targetStatus: StatusId | undefined = sortableContainerId ?? (
+        statuses.some((s) => s.id === overId) ? overId : undefined
+      )
+
+      if (targetStatus && targetStatus !== activeTask.status) {
+        // Cross-group move: update status
+        updateTask(activeId, { status: targetStatus })
+        syncColumnsFromTasks()
+      } else if (active.id !== over.id) {
+        // Same-group reorder
+        const overTask = tasks[overId]
+        if (overTask) {
+          reorderTask(activeId, overTask.sortOrder)
+        }
       }
     },
-    [tasks, reorderTask],
+    [tasks, statuses, reorderTask, updateTask, syncColumnsFromTasks],
   )
 
   const handleTaskClick = useCallback((taskId: TaskId) => {
@@ -75,18 +117,10 @@ export function ListView({ onCreateTask }: ListViewProps) {
   // Determine which groups to show based on filter
   const showAllStatuses = filters.status === 'all'
   const statusGroups = showAllStatuses
-    ? TASK_STATUSES.filter((s) => s.value !== 'archived' || showArchived)
-    : TASK_STATUSES.filter((s) => s.value === filters.status)
+    ? statuses.filter((s) => s.id !== 'archived' || showArchived)
+    : statuses.filter((s) => s.id === filters.status)
 
-  const getTasksForStatus = (status: string) => {
-    switch (status) {
-      case 'todo': return todoTasks
-      case 'in-progress': return inProgressTasks
-      case 'done': return doneTasks
-      case 'archived': return archivedTasks
-      default: return []
-    }
-  }
+  const activeTask = activeTaskId ? tasks[activeTaskId] : null
 
   if (totalTasks === 0) {
     return (
@@ -108,26 +142,36 @@ export function ListView({ onCreateTask }: ListViewProps) {
     <div className="p-4">
       <DndContext
         sensors={sensors}
-        collisionDetection={closestCenter}
+        collisionDetection={closestCorners}
+        onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
       >
         {statusGroups.map((s) => (
           <ListGroup
-            key={s.value}
-            status={s.value}
+            key={s.id}
+            status={s.id}
             label={s.label}
-            tasks={getTasksForStatus(s.value)}
+            color={s.color}
+            tasks={tasksByStatus[s.id] ?? []}
             onTaskClick={handleTaskClick}
           />
         ))}
+
+        <DragOverlay dropAnimation={null}>
+          {activeTask ? (
+            <div className="opacity-80">
+              <TaskCard task={activeTask} onClick={() => {}} />
+            </div>
+          ) : null}
+        </DragOverlay>
       </DndContext>
 
-      {showAllStatuses && !showArchived && archivedTasks.length > 0 && (
+      {showAllStatuses && !showArchived && archivedCount > 0 && (
         <button
           onClick={() => setShowArchived(true)}
           className="mt-2 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] cursor-pointer"
         >
-          Show archived ({archivedTasks.length})
+          Show archived ({archivedCount})
         </button>
       )}
 

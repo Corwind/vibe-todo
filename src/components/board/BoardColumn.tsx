@@ -2,6 +2,8 @@ import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { SortableBoardCard } from './SortableBoardCard'
 import { ColumnHeader } from './ColumnHeader'
+import { useStore } from '../../store'
+import { getStatusColor } from '../../lib/statusColors'
 import type { BoardColumn as BoardColumnType, Task, TaskId } from '../../types'
 
 interface BoardColumnProps {
@@ -11,13 +13,30 @@ interface BoardColumnProps {
 
 export function BoardColumn({ column, tasks }: BoardColumnProps) {
   const { setNodeRef } = useDroppable({ id: column.id })
+  const removeStatus = useStore((s) => s.removeStatus)
+  const statuses = useStore((s) => s.statuses)
+
+  const statusDef = statuses.find((s) => s.id === column.status)
+  const color = getStatusColor(column.status)
+  const isDefault = statusDef?.isDefault ?? false
+
   const columnTasks = column.taskIds
     .map((id) => tasks[id])
     .filter(Boolean)
 
+  const handleDelete = () => {
+    removeStatus(column.status)
+  }
+
   return (
     <div className="flex min-w-[280px] flex-col rounded-xl bg-[var(--color-bg-secondary)] border border-[var(--color-border)]">
-      <ColumnHeader title={column.title} taskCount={columnTasks.length} />
+      <ColumnHeader
+        title={column.title}
+        taskCount={columnTasks.length}
+        color={color}
+        isDefault={isDefault}
+        onDelete={!isDefault ? handleDelete : undefined}
+      />
       <SortableContext items={column.taskIds} strategy={verticalListSortingStrategy}>
         <div
           ref={setNodeRef}
