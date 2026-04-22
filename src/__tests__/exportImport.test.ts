@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { useStore } from '../store'
 import { buildExportData, importFromJson } from '../lib/exportImport'
 import type { Task, BoardColumn, StatusDefinition } from '../types'
@@ -49,9 +49,32 @@ function makeValidExportJson(overrides: Record<string, unknown> = {}): string {
   })
 }
 
+// snapshotFromState builds the wire-format response that GET /api/state would
+// return for a given store snapshot.  Used by the per-test fetch stubs to
+// emulate the backend without standing it up.
+function snapshotResponse(args: {
+  tasks: Record<string, Task>
+  columns: BoardColumn[]
+  statuses: StatusDefinition[]
+  viewMode: string
+  theme: string
+}): Response {
+  return new Response(
+    JSON.stringify({
+      version: 1,
+      exportedAt: '2026-03-02T00:00:00Z',
+      tasks: Object.values(args.tasks),
+      columns: args.columns,
+      statuses: args.statuses,
+      settings: { viewMode: args.viewMode, theme: args.theme },
+    }),
+    { status: 200, headers: { 'Content-Type': 'application/json' } },
+  )
+}
+
 describe('exportImport', () => {
   beforeEach(() => {
-    // Reset store to a known state before each test
+    // Reset store to a known state before each test.
     useStore.setState({
       tasks: { 'task-1': makeTask() },
       columns: validColumns,
@@ -62,40 +85,58 @@ describe('exportImport', () => {
   })
 
   describe('buildExportData', () => {
-    it('returns correct version and exportedAt', () => {
-      const data = buildExportData()
+    beforeEach(() => {
+      // Seed the GET /api/state response with the current store snapshot
+      // so tests can reason about what comes out the other side.
+      globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+        const url = typeof input === 'string' ? input : input.toString()
+        if (url.endsWith('/api/state')) {
+          const s = useStore.getState()
+          return snapshotResponse({
+            tasks: s.tasks,
+            columns: s.columns,
+            statuses: s.statuses,
+            viewMode: s.viewMode,
+            theme: s.theme,
+          })
+        }
+        return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } })
+      }) as unknown as typeof fetch
+    })
+
+    it('returns correct version and exportedAt', async () => {
+      const data = await buildExportData()
 
       expect(data.version).toBe(1)
       expect(data.exportedAt).toBeTruthy()
-      // exportedAt should be a valid ISO string
       expect(new Date(data.exportedAt).toISOString()).toBe(data.exportedAt)
     })
 
-    it('includes tasks from the store', () => {
-      const data = buildExportData()
+    it('includes tasks from the server snapshot', async () => {
+      const data = await buildExportData()
 
       expect(data.tasks).toBeDefined()
       expect(data.tasks['task-1']).toBeDefined()
       expect(data.tasks['task-1'].title).toBe('Test task')
     })
 
-    it('includes columns from the store', () => {
-      const data = buildExportData()
+    it('includes columns from the server snapshot', async () => {
+      const data = await buildExportData()
 
       expect(data.columns).toHaveLength(3)
       expect(data.columns[0].title).toBe('To Do')
     })
 
-    it('includes statuses from the store', () => {
-      const data = buildExportData()
+    it('includes statuses from the server snapshot', async () => {
+      const data = await buildExportData()
 
       expect(data.statuses).toHaveLength(3)
       expect(data.statuses[0].label).toBe('To Do')
     })
 
-    it('includes viewMode and theme from the store', () => {
+    it('includes viewMode and theme from the server snapshot', async () => {
       useStore.setState({ viewMode: 'board', theme: 'ocean' })
-      const data = buildExportData()
+      const data = await buildExportData()
 
       expect(data.viewMode).toBe('board')
       expect(data.theme).toBe('ocean')
@@ -103,6 +144,44 @@ describe('exportImport', () => {
   })
 
   describe('importFromJson', () => {
+    // Import flow: PUT /api/state then GET /api/state and write into store.
+    // A single shared stub captures the most recent PUT body and replays it
+    // on the next GET, so the round-trip mirrors the production behaviour
+    // (the SnapshotState the user uploaded reappears in the store).
+    let lastPutSnapshot: ReturnType<typeof useStore.getState> | null = null
+
+    beforeEach(() => {
+      lastPutSnapshot = null
+      globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === 'string' ? input : input.toString()
+        const method = (init?.method ?? 'GET').toUpperCase()
+        if (url.endsWith('/api/state') && method === 'PUT') {
+          const body = JSON.parse(init?.body as string)
+          lastPutSnapshot = {
+            tasks: Object.fromEntries(
+              (body.tasks as Task[]).map((t) => [t.id, t]),
+            ) as Record<string, Task>,
+            columns: body.columns,
+            statuses: body.statuses,
+            viewMode: body.settings.viewMode,
+            theme: body.settings.theme,
+          } as ReturnType<typeof useStore.getState>
+          return new Response(null, { status: 204 })
+        }
+        if (url.endsWith('/api/state') && method === 'GET') {
+          const s = lastPutSnapshot ?? useStore.getState()
+          return snapshotResponse({
+            tasks: s.tasks,
+            columns: s.columns,
+            statuses: s.statuses,
+            viewMode: s.viewMode as string,
+            theme: s.theme as string,
+          })
+        }
+        return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } })
+      }) as unknown as typeof fetch
+    })
+
     describe('validation', () => {
       it('rejects invalid JSON', async () => {
         const file = makeFile('not valid json at all')
@@ -288,7 +367,7 @@ describe('exportImport', () => {
     })
 
     describe('successful import', () => {
-      it('accepts valid data and updates the store', async () => {
+      it('accepts valid data and updates the store via re-hydration', async () => {
         const importTask = makeTask({ id: 'imported-1', title: 'Imported task' })
         const importStatuses: StatusDefinition[] = [
           { id: 'todo', label: 'To Do', color: '#aaa' },
@@ -318,7 +397,7 @@ describe('exportImport', () => {
       })
 
       it('replaces existing tasks completely', async () => {
-        // Store starts with task-1
+        // Store starts with task-1.
         expect(useStore.getState().tasks['task-1']).toBeDefined()
 
         const importTask = makeTask({ id: 'new-task', title: 'Brand new' })
@@ -336,7 +415,7 @@ describe('exportImport', () => {
 
     describe('roundtrip', () => {
       it('export then import preserves all data', async () => {
-        // Set up specific store state
+        // Set up specific store state.
         const task1 = makeTask({ id: 't1', title: 'Task One', priority: 3, status: 'in-progress' })
         const task2 = makeTask({ id: 't2', title: 'Task Two', dependsOn: ['t1'] })
         useStore.setState({
@@ -351,11 +430,43 @@ describe('exportImport', () => {
           theme: 'ocean',
         })
 
-        // Export
-        const exportData = buildExportData()
+        // Export (uses GET /api/state which echoes the current store via the
+        // fetch stub set up in this describe's beforeEach... but that stub
+        // emulates PUT->GET roundtrip; for the export-side we need GET to
+        // mirror the store directly).
+        globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+          const url = typeof input === 'string' ? input : input.toString()
+          const method = (init?.method ?? 'GET').toUpperCase()
+          if (url.endsWith('/api/state') && method === 'GET') {
+            const s = useStore.getState()
+            return snapshotResponse({
+              tasks: s.tasks,
+              columns: s.columns,
+              statuses: s.statuses,
+              viewMode: s.viewMode,
+              theme: s.theme,
+            })
+          }
+          if (url.endsWith('/api/state') && method === 'PUT') {
+            const body = JSON.parse(init?.body as string)
+            useStore.setState({
+              tasks: Object.fromEntries(
+                (body.tasks as Task[]).map((t) => [t.id, t]),
+              ),
+              columns: body.columns,
+              statuses: body.statuses,
+              viewMode: body.settings.viewMode,
+              theme: body.settings.theme,
+            })
+            return new Response(null, { status: 204 })
+          }
+          return new Response('{}', { status: 200 })
+        }) as unknown as typeof fetch
+
+        const exportData = await buildExportData()
         const exportJson = JSON.stringify(exportData, null, 2)
 
-        // Clear the store
+        // Clear the store to verify import re-populates everything.
         useStore.setState({
           tasks: {},
           columns: [],
@@ -364,7 +475,6 @@ describe('exportImport', () => {
           theme: 'light',
         })
 
-        // Import the exported data
         const file = makeFile(exportJson)
         const result = await importFromJson(file)
 

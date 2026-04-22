@@ -6,6 +6,8 @@ import { exportToJson, importFromJson } from '../../lib/exportImport'
 
 export function SettingsMenu() {
   const [open, setOpen] = useState(false)
+  const [exporting, setExporting] = useState(false)
+  const [importing, setImporting] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -36,17 +38,27 @@ export function SettingsMenu() {
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-    const result = await importFromJson(file)
-    if (!result.success) {
-      alert(result.error)
+    setImporting(true)
+    try {
+      const result = await importFromJson(file)
+      if (!result.success && result.error) {
+        alert(result.error)
+      }
+    } finally {
+      setImporting(false)
+      e.target.value = ''
+      setOpen(false)
     }
-    e.target.value = ''
-    setOpen(false)
   }
 
-  const handleExport = () => {
-    exportToJson()
-    setOpen(false)
+  const handleExport = async () => {
+    setExporting(true)
+    try {
+      await exportToJson()
+    } finally {
+      setExporting(false)
+      setOpen(false)
+    }
   }
 
   return (
@@ -64,18 +76,20 @@ export function SettingsMenu() {
           <button
             type="button"
             onClick={handleExport}
-            className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[var(--color-text)] hover:bg-[var(--color-bg-tertiary)] cursor-pointer"
+            disabled={exporting}
+            className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[var(--color-text)] hover:bg-[var(--color-bg-tertiary)] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <Download size={14} />
-            Export as JSON
+            {exporting ? 'Exporting…' : 'Export as JSON'}
           </button>
           <button
             type="button"
             onClick={handleImportClick}
-            className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[var(--color-text)] hover:bg-[var(--color-bg-tertiary)] cursor-pointer"
+            disabled={importing}
+            className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[var(--color-text)] hover:bg-[var(--color-bg-tertiary)] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <Upload size={14} />
-            Import from JSON
+            {importing ? 'Importing…' : 'Import from JSON'}
           </button>
           <input
             ref={fileInputRef}

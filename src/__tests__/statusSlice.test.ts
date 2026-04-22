@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { useStore } from '../store'
 import { DEFAULT_STATUSES } from '../store/statusSlice'
 
@@ -99,6 +99,36 @@ describe('statusSlice', () => {
       useStore.getState().reorderStatuses(['done', 'todo', 'in-progress', 'archived'])
       const ids = useStore.getState().statuses.map((s) => s.id)
       expect(ids).toEqual(['done', 'todo', 'in-progress', 'archived'])
+    })
+  })
+
+  describe('API failure rollback', () => {
+    function failFetch() {
+      globalThis.fetch = vi.fn(async () =>
+        new Response(JSON.stringify({ error: { code: 'internal_error', message: 'boom' } }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ) as unknown as typeof fetch
+    }
+
+    it('addStatus: rolls the optimistic insert back when POST fails', async () => {
+      failFetch()
+      const id = useStore.getState().addStatus('Review', '#a78bfa')
+      // Optimistic insert is visible synchronously.
+      expect(useStore.getState().statuses.find((s) => s.id === id)).toBeDefined()
+      expect(useStore.getState().columns.find((c) => c.status === id)).toBeDefined()
+      // Drain microtasks; the rejected POST should trigger rollback.
+      await new Promise((r) => setTimeout(r, 0))
+      expect(useStore.getState().statuses.find((s) => s.id === id)).toBeUndefined()
+      expect(useStore.getState().columns.find((c) => c.status === id)).toBeUndefined()
+    })
+
+    it('updateStatus: rolls back to previous label when PATCH fails', async () => {
+      failFetch()
+      await useStore.getState().updateStatus('todo', { label: 'Will Revert' })
+      const todo = useStore.getState().statuses.find((s) => s.id === 'todo')
+      expect(todo?.label).toBe('To Do')
     })
   })
 })

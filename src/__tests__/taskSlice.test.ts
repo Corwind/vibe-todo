@@ -180,4 +180,53 @@ describe('taskSlice', () => {
       expect(useStore.getState().getDependents(id)).toEqual([])
     })
   })
+
+  // Optimistic-update + rollback path.  We mock fetch to reject so the
+  // background API call fails; the slice must roll the store back to the
+  // pre-call snapshot.
+  describe('API failure rollback', () => {
+    function failFetch() {
+      globalThis.fetch = vi.fn(async () =>
+        new Response(JSON.stringify({ error: { code: 'internal_error', message: 'boom' } }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ) as unknown as typeof fetch
+    }
+
+    it('addTask: rolls the optimistic insert back when the POST fails', async () => {
+      failFetch()
+      const id = useStore.getState().addTask('Task')
+      // Optimistic state holds the task immediately.
+      expect(useStore.getState().tasks[id]).toBeDefined()
+      // Wait microtasks so the rejected POST resolves.
+      await new Promise((r) => setTimeout(r, 0))
+      expect(useStore.getState().tasks[id]).toBeUndefined()
+    })
+
+    it('updateTask: rolls back to the previous task value when PATCH fails', async () => {
+      // Successful create first (the default test setup mock will satisfy POST).
+      const id = useStore.getState().addTask('Original')
+      // Drain microtasks so the POST resolves and id is server-assigned.
+      await new Promise((r) => setTimeout(r, 0))
+      const before = useStore.getState().tasks[id]
+      expect(before).toBeDefined()
+
+      failFetch()
+      await useStore.getState().updateTask(id, { title: 'Should revert' })
+      expect(useStore.getState().tasks[id].title).toBe(before.title)
+    })
+
+    it('deleteTask: restores the task when DELETE fails', async () => {
+      const id = useStore.getState().addTask('Doomed')
+      await new Promise((r) => setTimeout(r, 0))
+      const before = useStore.getState().tasks[id]
+      expect(before).toBeDefined()
+
+      failFetch()
+      await useStore.getState().deleteTask(id)
+      expect(useStore.getState().tasks[id]).toBeDefined()
+      expect(useStore.getState().tasks[id].title).toBe(before.title)
+    })
+  })
 })

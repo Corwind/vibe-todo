@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { useStore } from '../store'
 import { DEFAULT_STATUSES } from '../store/statusSlice'
 import type { Task, TaskPriority } from '../types'
@@ -572,6 +572,48 @@ describe('boardSlice', () => {
       useStore.getState().removeColumn('col-nonexistent')
       const columns = useStore.getState().columns
       expect(columns).toHaveLength(3)
+    })
+  })
+
+  describe('API failure rollback', () => {
+    function failFetch() {
+      globalThis.fetch = vi.fn(async () =>
+        new Response(JSON.stringify({ error: { code: 'internal_error', message: 'boom' } }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ) as unknown as typeof fetch
+    }
+
+    it('moveTaskToColumn: rolls columns back when the POST fails', async () => {
+      useStore.setState({
+        columns: [
+          { id: 'col-todo', title: 'To Do', status: 'todo', taskIds: ['task-1'] },
+          { id: 'col-in-progress', title: 'In Progress', status: 'in-progress', taskIds: [] },
+          { id: 'col-done', title: 'Done', status: 'done', taskIds: [] },
+        ],
+      })
+      const before = useStore.getState().columns
+      failFetch()
+      await useStore.getState().moveTaskToColumn('task-1', 'col-todo', 'col-in-progress', 0)
+      expect(useStore.getState().columns).toEqual(before)
+    })
+
+    it('reorderColumns: rolls columns and statuses back when POST fails', async () => {
+      useStore.setState({
+        statuses: [...DEFAULT_STATUSES],
+        columns: [
+          { id: 'col-todo', title: 'To Do', status: 'todo', taskIds: [] },
+          { id: 'col-in-progress', title: 'In Progress', status: 'in-progress', taskIds: [] },
+          { id: 'col-done', title: 'Done', status: 'done', taskIds: [] },
+        ],
+      })
+      const previousColumns = useStore.getState().columns
+      const previousStatuses = useStore.getState().statuses
+      failFetch()
+      await useStore.getState().reorderColumns(0, 2)
+      expect(useStore.getState().columns).toEqual(previousColumns)
+      expect(useStore.getState().statuses).toEqual(previousStatuses)
     })
   })
 })

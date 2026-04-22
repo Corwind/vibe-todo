@@ -6,10 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Vibe TODO</title>
     <script>
-      // Apply persisted theme before first paint to prevent flash
+      // Apply cached theme before first paint to prevent background flash.
+      // Backend is the source of truth; localStorage is only a paint-time
+      // cache that the app keeps in sync after each setTheme / hydrate.
       try {
-        var stored = JSON.parse(localStorage.getItem('vibe-todo-store') || '{}');
-        var theme = stored.state && stored.state.theme;
+        var theme = localStorage.getItem('vibe-todo-theme');
         if (theme && theme !== 'light') {
           document.documentElement.className = 'theme-' + theme;
         }
