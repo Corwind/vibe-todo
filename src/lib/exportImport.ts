@@ -6,6 +6,9 @@ import type {
   ViewMode,
   ThemeName,
 } from '../types'
+import { apiGetState, apiPutState, ApiError } from './api'
+import { hydrateStore } from './hydration'
+import { useToast } from '../hooks/useToast'
 
 export interface ExportData {
   version: 1
@@ -21,34 +24,45 @@ const VALID_VIEW_MODES: ViewMode[] = ['list', 'board', 'timeline']
 const VALID_THEMES: ThemeName[] = ['light', 'dark', 'ocean', 'forest', 'sunset']
 
 /**
- * Build the export data object from the current store state.
- * Exposed separately from exportToJson so it can be tested without DOM APIs.
+ * Build the export payload from the backend's snapshot.  Goes through the
+ * server (not the local store) so the exported data matches what the
+ * persisted state actually is.  Falls back to the in-memory store on
+ * network failure so users can still recover their data offline.
  */
-export function buildExportData(): ExportData {
-  const state = useStore.getState()
-
-  // Ensure columns are in sync before exporting
-  state.syncColumnsFromTasks()
-
-  const { tasks, columns, statuses, viewMode, theme } = useStore.getState()
-
-  return {
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    tasks,
-    columns,
-    statuses,
-    viewMode,
-    theme,
+export async function buildExportData(): Promise<ExportData> {
+  try {
+    const snapshot = await apiGetState()
+    return {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      tasks: snapshot.tasks,
+      columns: snapshot.columns,
+      statuses: snapshot.statuses,
+      viewMode: snapshot.viewMode,
+      theme: snapshot.theme,
+    }
+  } catch (err) {
+    if (err instanceof ApiError) {
+      useToast.getState().show(err.message, 'error')
+    }
+    const { tasks, columns, statuses, viewMode, theme } = useStore.getState()
+    return {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      tasks,
+      columns,
+      statuses,
+      viewMode,
+      theme,
+    }
   }
 }
 
 /**
- * Export the current store state as a JSON file download.
- * Creates a temporary anchor element to trigger the browser download.
+ * Export the current backend state as a JSON file download.
  */
-export function exportToJson(): void {
-  const data = buildExportData()
+export async function exportToJson(): Promise<void> {
+  const data = await buildExportData()
   const json = JSON.stringify(data, null, 2)
   const blob = new Blob([json], { type: 'application/json' })
 
@@ -67,11 +81,12 @@ export function exportToJson(): void {
 }
 
 /**
- * Validate and import a JSON file into the store.
- * Returns a result object indicating success or failure with an error message.
+ * Validate, push to the server, then re-hydrate the store from the server.
+ * Client-side validation surfaces user-friendly errors before the network
+ * round-trip; server validation errors are forwarded as a toast.
  */
 export async function importFromJson(
-  file: File
+  file: File,
 ): Promise<{ success: boolean; error?: string }> {
   let raw: string
   try {
@@ -94,15 +109,27 @@ export async function importFromJson(
 
   const typed = data as ExportData
 
-  useStore.setState({
-    tasks: typed.tasks,
-    columns: typed.columns,
-    statuses: typed.statuses,
-    viewMode: typed.viewMode,
-    theme: typed.theme,
-  })
+  try {
+    await apiPutState({
+      tasks: typed.tasks,
+      columns: typed.columns,
+      statuses: typed.statuses,
+      viewMode: typed.viewMode,
+      theme: typed.theme,
+    })
+  } catch (err) {
+    const message = err instanceof ApiError ? err.message : 'Failed to import data.'
+    useToast.getState().show(message, 'error')
+    return { success: false, error: message }
+  }
 
-  useStore.getState().syncColumnsFromTasks()
+  try {
+    await hydrateStore()
+  } catch (err) {
+    const message = err instanceof ApiError ? err.message : 'Failed to reload data after import.'
+    useToast.getState().show(message, 'error')
+    return { success: false, error: message }
+  }
 
   return { success: true }
 }

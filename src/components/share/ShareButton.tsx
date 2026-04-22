@@ -32,19 +32,43 @@ export function ShareButton() {
     }
   }
 
+  const baseClasses =
+    'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium ' +
+    'border transition-colors cursor-pointer'
+
+  if (copied) {
+    return (
+      <button
+        type="button"
+        onClick={handleShare}
+        className={baseClasses}
+        style={{
+          backgroundColor: 'var(--color-success)',
+          color: '#ffffff',
+          borderColor: 'var(--color-success)',
+        }}
+      >
+        <Share2 size={14} />
+        Link copied!
+      </button>
+    )
+  }
+
+  // Outlined-primary style: primary-colored border + text at rest, fills with
+  // primary on hover. Makes the button read as an actionable call-to-action
+  // rather than a subdued/disabled pill.
   return (
     <button
       type="button"
       onClick={handleShare}
-      className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
-      style={{
-        backgroundColor: copied ? 'var(--color-success)' : 'var(--color-bg-tertiary)',
-        color: copied ? '#ffffff' : 'var(--color-text-secondary)',
-        border: '1px solid var(--color-border)',
-      }}
+      className={
+        baseClasses +
+        ' border-[var(--color-primary)] text-[var(--color-primary)]' +
+        ' hover:bg-[var(--color-primary)] hover:text-white'
+      }
     >
       <Share2 size={14} />
-      {copied ? 'Link copied!' : 'Share'}
+      Share
     </button>
   )
 }
