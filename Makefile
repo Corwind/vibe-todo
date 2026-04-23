@@ -1,19 +1,19 @@
-# vibe-todo root Makefile.  The npm scripts defined in package.json remain the
+# coda root Makefile.  The npm scripts defined in package.json remain the
 # primary entrypoints for the frontend; these targets wrap the Go backend and
 # a Phase 0 end-to-end smoke check.
 
 BACKEND_DIR := backend
 BIN_DIR     := bin
-BIN         := $(BIN_DIR)/vibe-todo
+BIN         := $(BIN_DIR)/coda
 STATIC_DIST := $(BACKEND_DIR)/internal/adapters/static/dist
 
 .PHONY: build build-backend build-frontend test-backend tidy \
         dev-backend dev-frontend smoke-phase0 smoke-full
 
-## Build the Go backend binary into ./bin/vibe-todo.
+## Build the Go backend binary into ./bin/coda.
 build-backend:
 	@mkdir -p $(BIN_DIR)
-	cd $(BACKEND_DIR) && go build -o ../$(BIN) ./cmd/vibe-todo
+	cd $(BACKEND_DIR) && go build -o ../$(BIN) ./cmd/coda
 
 ## Build the Vite frontend and publish it into the Go embed directory.
 ## Installs node dependencies only when node_modules is missing so repeated
@@ -47,14 +47,14 @@ tidy:
 ## Dev mode: run the Go backend on :8080.  Pair with `make dev-frontend` for
 ## a Vite dev server on :5173 that proxies /api to :8080 (see vite.config.ts).
 dev-backend:
-	cd $(BACKEND_DIR) && go run ./cmd/vibe-todo --addr :8080
+	cd $(BACKEND_DIR) && go run ./cmd/coda --addr :8080
 
 ## Dev mode: run Vite on :5173.  The /api proxy is configured in vite.config.ts.
 dev-frontend:
 	npm run dev
 
 ## End-to-end Phase 0 smoke test: with a pristine $HOME, the binary should
-## create ~/.vibe-todo/{config.toml,data.db}, start HTTP, and 200 /api/healthz.
+## create ~/.coda/{config.toml,data.db}, start HTTP, and 200 /api/healthz.
 smoke-phase0: build-backend
 	@set -eu; \
 	TMPHOME=$$(mktemp -d); \
@@ -70,8 +70,8 @@ smoke-phase0: build-backend
 	  fi; \
 	done; \
 	echo "healthz: $$(cat /tmp/vibe-smoke.out)"; \
-	test -f "$$TMPHOME/.vibe-todo/config.toml" || (echo "missing config.toml" && exit 1); \
-	test -f "$$TMPHOME/.vibe-todo/data.db"     || (echo "missing data.db"     && exit 1); \
+	test -f "$$TMPHOME/.coda/config.toml" || (echo "missing config.toml" && exit 1); \
+	test -f "$$TMPHOME/.coda/data.db"     || (echo "missing data.db"     && exit 1); \
 	grep -q '"status":"ok"' /tmp/vibe-smoke.out
 
 ## Full-stack smoke test for Phase 1D: build the complete binary (frontend +

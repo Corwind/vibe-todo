@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/guillaumedore/vibe-todo/backend/internal/domain"
+	"github.com/Corwind/coda/backend/internal/domain"
 )
 
 // TaskRepository persists domain.Task rows in the `tasks` table plus the

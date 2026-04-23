@@ -1,7 +1,7 @@
-// Package config loads the vibe-todo runtime configuration.
+// Package config loads the coda runtime configuration.
 //
 // Precedence (highest wins): CLI flags > environment variables > config file >
-// built-in defaults.  On first run the home folder (~/.vibe-todo, 0700) and
+// built-in defaults.  On first run the home folder (~/.coda, 0700) and
 // config file (config.toml, 0600) are created with defaults.
 //
 // To keep tests hermetic, Load never reads os.Environ or os.UserHomeDir
@@ -30,7 +30,7 @@ type ServerConfig struct {
 }
 
 type DatabaseConfig struct {
-	// Path is the sqlite file path.  Default: $HOME/.vibe-todo/data.db
+	// Path is the sqlite file path.  Default: $HOME/.coda/data.db
 	// (expanded inside Load, never at parse time).
 	Path string `toml:"path"`
 }
@@ -50,7 +50,7 @@ type Flags struct {
 
 // Options configures Load.  HomeDir is required (tests pass t.TempDir();
 // main.go passes os.UserHomeDir).  ConfigPath overrides the default
-// $HOME/.vibe-todo/config.toml.
+// $HOME/.coda/config.toml.
 type Options struct {
 	HomeDir    string
 	ConfigPath string
@@ -59,11 +59,11 @@ type Options struct {
 }
 
 const (
-	envAddr     = "VIBE_TODO_ADDR"
-	envDB       = "VIBE_TODO_DB"
-	envLogLevel = "VIBE_TODO_LOG_LEVEL"
+	envAddr     = "CODA_ADDR"
+	envDB       = "CODA_DB"
+	envLogLevel = "CODA_LOG_LEVEL"
 
-	dirName  = ".vibe-todo"
+	dirName  = ".coda"
 	fileName = "config.toml"
 	dbName   = "data.db"
 )
@@ -78,9 +78,9 @@ func defaults(homeDir string) Config {
 
 // defaultConfigBytes is the content written when the config file is created
 // on first run.  It documents the schema and leaves database.path empty so
-// the loader expands it to $HOME/.vibe-todo/data.db dynamically (portable
+// the loader expands it to $HOME/.coda/data.db dynamically (portable
 // across machines that share the file).
-const defaultConfigBytes = `# vibe-todo configuration.
+const defaultConfigBytes = `# coda configuration.
 # CLI flags override env vars; env vars override values here; missing values
 # fall back to built-in defaults.
 
@@ -88,7 +88,7 @@ const defaultConfigBytes = `# vibe-todo configuration.
 addr = ":8080"
 
 [database]
-# Leave empty to use $HOME/.vibe-todo/data.db.
+# Leave empty to use $HOME/.coda/data.db.
 path = ""
 
 [logging]
@@ -97,7 +97,7 @@ format = "text"  # text | json
 `
 
 // Load resolves the final Config according to the documented precedence.
-// On first run it ensures ~/.vibe-todo/ and config.toml exist.
+// On first run it ensures ~/.coda/ and config.toml exist.
 func Load(opts Options) (Config, error) {
 	if opts.HomeDir == "" {
 		return Config{}, fmt.Errorf("config: HomeDir is required")

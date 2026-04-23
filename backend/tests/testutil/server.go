@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/guillaumedore/vibe-todo/backend/internal/adapters/httpapi"
-	"github.com/guillaumedore/vibe-todo/backend/internal/adapters/sqlite"
-	"github.com/guillaumedore/vibe-todo/backend/internal/app"
+	"github.com/Corwind/coda/backend/internal/adapters/httpapi"
+	"github.com/Corwind/coda/backend/internal/adapters/sqlite"
+	"github.com/Corwind/coda/backend/internal/app"
 )
 
 // TestServer bundles the live httptest.Server with the underlying *sql.DB

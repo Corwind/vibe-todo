@@ -6,7 +6,7 @@ package httpapi
 import (
 	"net/http"
 
-	"github.com/guillaumedore/vibe-todo/backend/internal/app"
+	"github.com/Corwind/coda/backend/internal/app"
 )
 
 // Deps holds the services + static handler the router wires up.  Phase 0

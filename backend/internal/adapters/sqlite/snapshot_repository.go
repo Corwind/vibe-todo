@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 
-	"github.com/guillaumedore/vibe-todo/backend/internal/domain"
+	"github.com/Corwind/coda/backend/internal/domain"
 )
 
 // SnapshotRepository aggregates reads and writes across every persistent

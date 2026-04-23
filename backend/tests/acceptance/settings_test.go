@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/guillaumedore/vibe-todo/backend/tests/testutil"
+	"github.com/Corwind/coda/backend/tests/testutil"
 )
 
 // settingsBody is the shape of GET/PATCH /api/settings.

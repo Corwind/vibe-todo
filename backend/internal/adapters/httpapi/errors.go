@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/guillaumedore/vibe-todo/backend/internal/domain"
+	"github.com/Corwind/coda/backend/internal/domain"
 )
 
 // Uniform error shape per BACKEND_PLAN.md: { "error": { "code", "message" } }.

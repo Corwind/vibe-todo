@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/guillaumedore/vibe-todo/backend/internal/domain"
+	"github.com/Corwind/coda/backend/internal/domain"
 )
 
 // TaskService orchestrates task CRUD, validation, reorder, and dependency-

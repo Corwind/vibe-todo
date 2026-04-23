@@ -1,4 +1,4 @@
-module github.com/guillaumedore/vibe-todo/backend
+module github.com/Corwind/coda/backend
 
 go 1.26
 

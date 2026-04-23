@@ -34,7 +34,7 @@ export async function hydrateStore(): Promise<void> {
 // reload. Writes are idempotent and tolerate storage being unavailable.
 function cacheThemeForNextPaint(theme: string): void {
   try {
-    localStorage.setItem('vibe-todo-theme', theme)
+    localStorage.setItem('coda-theme', theme)
   } catch {
     // Storage disabled (private browsing, quota). Next paint will flash;
     // nothing else breaks.

@@ -3,7 +3,7 @@ package httpapi
 import (
 	"time"
 
-	"github.com/guillaumedore/vibe-todo/backend/internal/domain"
+	"github.com/Corwind/coda/backend/internal/domain"
 )
 
 // Snapshot JSON shape (GET /api/state response, PUT /api/state request).

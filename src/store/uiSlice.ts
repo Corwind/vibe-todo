@@ -29,7 +29,7 @@ function reportApiError(err: unknown, fallback: string): void {
 // right background before React mounts.
 function cacheThemeForNextPaint(theme: string): void {
   try {
-    localStorage.setItem('vibe-todo-theme', theme)
+    localStorage.setItem('coda-theme', theme)
   } catch {
     // Storage disabled; nothing else breaks.
   }

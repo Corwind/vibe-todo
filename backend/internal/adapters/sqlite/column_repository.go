@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/guillaumedore/vibe-todo/backend/internal/domain"
+	"github.com/Corwind/coda/backend/internal/domain"
 )
 
 // ColumnRepository persists domain.Column rows in the `columns` table and the

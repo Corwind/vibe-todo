@@ -3,7 +3,7 @@ package app
 import (
 	"context"
 
-	"github.com/guillaumedore/vibe-todo/backend/internal/domain"
+	"github.com/Corwind/coda/backend/internal/domain"
 )
 
 // TxRunner scopes a set of repository operations to a single database

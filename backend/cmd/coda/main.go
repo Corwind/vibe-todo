@@ -1,12 +1,12 @@
-// vibe-todo is the single-binary server.  Phase 0 composition root: load
+// coda is the single-binary server.  Phase 0 composition root: load
 // config, open SQLite, run migrations, mount /api/healthz and the embedded
 // SPA, start an HTTP server with graceful shutdown.
 //
 // Smoke test (Phase 0 exit criterion):
 //
-//	HOME=$(mktemp -d) go run ./cmd/vibe-todo &
+//	HOME=$(mktemp -d) go run ./cmd/coda &
 //	sleep 1 && curl -sS http://127.0.0.1:8080/api/healthz   # {"status":"ok"}
-//	ls $HOME/.vibe-todo/                                    # config.toml data.db
+//	ls $HOME/.coda/                                         # config.toml data.db
 package main
 
 import (
@@ -21,16 +21,16 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/guillaumedore/vibe-todo/backend/internal/adapters/httpapi"
-	"github.com/guillaumedore/vibe-todo/backend/internal/adapters/sqlite"
-	"github.com/guillaumedore/vibe-todo/backend/internal/adapters/static"
-	"github.com/guillaumedore/vibe-todo/backend/internal/app"
-	"github.com/guillaumedore/vibe-todo/backend/internal/config"
+	"github.com/Corwind/coda/backend/internal/adapters/httpapi"
+	"github.com/Corwind/coda/backend/internal/adapters/sqlite"
+	"github.com/Corwind/coda/backend/internal/adapters/static"
+	"github.com/Corwind/coda/backend/internal/app"
+	"github.com/Corwind/coda/backend/internal/config"
 )
 
 func main() {
 	if err := run(); err != nil {
-		slog.Error("vibe-todo: fatal", "err", err)
+		slog.Error("coda: fatal", "err", err)
 		os.Exit(1)
 	}
 }
@@ -38,7 +38,7 @@ func main() {
 func run() error {
 	// Flags.  Default values are intentionally empty strings so config.Load
 	// can distinguish "not set" from "explicitly set".
-	configPath := flag.String("config", "", "path to config.toml (default: $HOME/.vibe-todo/config.toml)")
+	configPath := flag.String("config", "", "path to config.toml (default: $HOME/.coda/config.toml)")
 	addrFlag := flag.String("addr", "", "listen address (overrides [server].addr)")
 	dbFlag := flag.String("db", "", "sqlite file path (overrides [database].path)")
 	flag.Parse()
