@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/guillaumedore/vibe-todo/backend/tests/testutil"
+	"github.com/Corwind/coda/backend/tests/testutil"
 )
 
 // TestHealth is the canonical pattern every Phase 1 acceptance test copies:

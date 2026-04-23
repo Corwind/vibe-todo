@@ -21,7 +21,7 @@ export function Header({ onCreateTask }: HeaderProps) {
     <header className="border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-4 py-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
-          <h1 className="text-xl font-bold text-[var(--color-text)]">Vibe TODO</h1>
+          <h1 className="text-xl font-bold text-[var(--color-text)]">coda</h1>
           <ViewToggle current={viewMode} onChange={setViewMode} />
         </div>
         <div className="flex items-center gap-2">

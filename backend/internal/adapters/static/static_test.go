@@ -16,8 +16,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/guillaumedore/vibe-todo/backend/internal/adapters/httpapi"
-	"github.com/guillaumedore/vibe-todo/backend/internal/adapters/static"
+	"github.com/Corwind/coda/backend/internal/adapters/httpapi"
+	"github.com/Corwind/coda/backend/internal/adapters/static"
 )
 
 // Tests assert content-shape (HTML doctype, non-empty asset body) rather than

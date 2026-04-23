@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/guillaumedore/vibe-todo/backend/internal/app"
-	"github.com/guillaumedore/vibe-todo/backend/internal/domain"
+	"github.com/Corwind/coda/backend/internal/app"
+	"github.com/Corwind/coda/backend/internal/domain"
 )
 
 // createTaskRequest captures POST /api/tasks body.  Every optional field is

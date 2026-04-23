@@ -4,13 +4,13 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vibe TODO</title>
+    <title>coda</title>
     <script>
       // Apply cached theme before first paint to prevent background flash.
       // Backend is the source of truth; localStorage is only a paint-time
       // cache that the app keeps in sync after each setTheme / hydrate.
       try {
-        var theme = localStorage.getItem('vibe-todo-theme');
+        var theme = localStorage.getItem('coda-theme');
         if (theme && theme !== 'light') {
           document.documentElement.className = 'theme-' + theme;
         }

@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/guillaumedore/vibe-todo/backend/tests/testutil"
+	"github.com/Corwind/coda/backend/tests/testutil"
 )
 
 // TestConcurrentTaskCreates_NoSQLITE_BUSY reproduces the QA flake: firing a

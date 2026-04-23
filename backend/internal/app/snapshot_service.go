@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/guillaumedore/vibe-todo/backend/internal/domain"
+	"github.com/Corwind/coda/backend/internal/domain"
 )
 
 // SnapshotService orchestrates export / import through a single Tx.

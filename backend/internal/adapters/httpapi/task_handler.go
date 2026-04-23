@@ -6,8 +6,8 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/guillaumedore/vibe-todo/backend/internal/app"
-	"github.com/guillaumedore/vibe-todo/backend/internal/domain"
+	"github.com/Corwind/coda/backend/internal/app"
+	"github.com/Corwind/coda/backend/internal/domain"
 )
 
 // TaskHandler owns HTTP routing for /api/tasks and subresources.  It converts

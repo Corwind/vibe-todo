@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/guillaumedore/vibe-todo/backend/internal/domain"
+	"github.com/Corwind/coda/backend/internal/domain"
 )
 
 // ColumnService orchestrates board column operations: reorder, move task

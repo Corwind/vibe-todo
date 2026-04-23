@@ -22,7 +22,7 @@ func TestLoad_FirstRun_CreatesHomeDirAndConfigWithDefaults(t *testing.T) {
 	}
 
 	// Folder perms: 0700.
-	info, err := os.Stat(filepath.Join(home, ".vibe-todo"))
+	info, err := os.Stat(filepath.Join(home, ".coda"))
 	if err != nil {
 		t.Fatalf("home dir not created: %v", err)
 	}
@@ -31,7 +31,7 @@ func TestLoad_FirstRun_CreatesHomeDirAndConfigWithDefaults(t *testing.T) {
 	}
 
 	// File perms: 0600.
-	cfgPath := filepath.Join(home, ".vibe-todo", "config.toml")
+	cfgPath := filepath.Join(home, ".coda", "config.toml")
 	info, err = os.Stat(cfgPath)
 	if err != nil {
 		t.Fatalf("config file not created: %v", err)
@@ -44,7 +44,7 @@ func TestLoad_FirstRun_CreatesHomeDirAndConfigWithDefaults(t *testing.T) {
 	if cfg.Server.Addr != ":8080" {
 		t.Errorf("Server.Addr = %q, want %q", cfg.Server.Addr, ":8080")
 	}
-	wantDB := filepath.Join(home, ".vibe-todo", "data.db")
+	wantDB := filepath.Join(home, ".coda", "data.db")
 	if cfg.Database.Path != wantDB {
 		t.Errorf("Database.Path = %q, want %q", cfg.Database.Path, wantDB)
 	}
@@ -58,7 +58,7 @@ func TestLoad_FirstRun_CreatesHomeDirAndConfigWithDefaults(t *testing.T) {
 
 func TestLoad_PartialFile_FillsFromDefaults(t *testing.T) {
 	home := t.TempDir()
-	dir := filepath.Join(home, ".vibe-todo")
+	dir := filepath.Join(home, ".coda")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +85,7 @@ func TestLoad_PartialFile_FillsFromDefaults(t *testing.T) {
 
 func TestLoad_EnvOverridesFile(t *testing.T) {
 	home := t.TempDir()
-	dir := filepath.Join(home, ".vibe-todo")
+	dir := filepath.Join(home, ".coda")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -95,9 +95,9 @@ func TestLoad_EnvOverridesFile(t *testing.T) {
 	}
 
 	env := map[string]string{
-		"VIBE_TODO_ADDR":      ":7070",
-		"VIBE_TODO_DB":        "/from-env.db",
-		"VIBE_TODO_LOG_LEVEL": "debug",
+		"CODA_ADDR":      ":7070",
+		"CODA_DB":        "/from-env.db",
+		"CODA_LOG_LEVEL": "debug",
 	}
 	cfg, err := Load(Options{HomeDir: home, Env: env})
 	if err != nil {
@@ -116,7 +116,7 @@ func TestLoad_EnvOverridesFile(t *testing.T) {
 
 func TestLoad_CLIBeatsEnvBeatsFile(t *testing.T) {
 	home := t.TempDir()
-	dir := filepath.Join(home, ".vibe-todo")
+	dir := filepath.Join(home, ".coda")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -129,7 +129,7 @@ func TestLoad_CLIBeatsEnvBeatsFile(t *testing.T) {
 	cliDB := "/cli.db"
 	cfg, err := Load(Options{
 		HomeDir: home,
-		Env:     map[string]string{"VIBE_TODO_ADDR": ":7070", "VIBE_TODO_DB": "/env.db"},
+		Env:     map[string]string{"CODA_ADDR": ":7070", "CODA_DB": "/env.db"},
 		Flags:   Flags{Addr: &cliAddr, DBPath: &cliDB},
 	})
 	if err != nil {
@@ -145,7 +145,7 @@ func TestLoad_CLIBeatsEnvBeatsFile(t *testing.T) {
 
 func TestLoad_UnknownTopLevelKey_Errors(t *testing.T) {
 	home := t.TempDir()
-	dir := filepath.Join(home, ".vibe-todo")
+	dir := filepath.Join(home, ".coda")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -175,7 +175,7 @@ func TestLoad_InvalidTOML_ErrorIncludesLineAndColumn(t *testing.T) {
 	// config loader to surface them in a "path:L:C:" coordinate so operators
 	// can jump straight to the offending line.
 	home := t.TempDir()
-	dir := filepath.Join(home, ".vibe-todo")
+	dir := filepath.Join(home, ".coda")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}

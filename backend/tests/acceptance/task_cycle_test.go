@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/guillaumedore/vibe-todo/backend/tests/testutil"
+	"github.com/Corwind/coda/backend/tests/testutil"
 )
 
 func TestPatchTask_SelfDependency_Returns409(t *testing.T) {

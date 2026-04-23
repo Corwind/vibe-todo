@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/guillaumedore/vibe-todo/backend/internal/app"
-	"github.com/guillaumedore/vibe-todo/backend/internal/domain"
+	"github.com/Corwind/coda/backend/internal/app"
+	"github.com/Corwind/coda/backend/internal/domain"
 )
 
 // StatusHandler wires HTTP verbs to StatusService.  All JSON bodies are

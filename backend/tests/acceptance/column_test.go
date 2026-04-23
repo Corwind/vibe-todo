@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/guillaumedore/vibe-todo/backend/tests/testutil"
+	"github.com/Corwind/coda/backend/tests/testutil"
 )
 
 func seedTask(t *testing.T, ts *testutil.TestServer, id, status string) {
